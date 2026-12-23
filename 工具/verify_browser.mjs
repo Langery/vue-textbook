@@ -28,7 +28,7 @@ const CDP_PORT = 9222
 const USER_DIR = '/tmp/vtb-chrome-profile'
 
 /** 端口来自 item4-runtime 的 servers.json（vite dev server 约定） */
-const PORTS = { p1: 5181, p2: 5182, p3: 5183, p4: 5184, p5: 5185, p6: 5186, p7: 5187, p9: 5189, p10: 5190 }
+const PORTS = { p1: 5181, p2: 5182, p3: 5183, p4: 5184, p5: 5185, p6: 5186, p7: 5187, p9: 5189, p10: 5190, p12: 5192, p12d: 5192 }
 
 /** 每个实战：URL 路径 + 页面上必须出现的文案 + 要点的按钮文字 */
 const CASES = [
@@ -40,7 +40,9 @@ const CASES = [
   { key: 'p6', name: 'P6 番茄钟', path: '/', expect: ['番茄'], click: '开始' },
   { key: 'p7', name: 'P7 本地笔记', path: '/', expect: ['笔记'], click: null },
   { key: 'p9', name: 'P9 每日一言壁纸', path: '/', expect: ['一言'], click: null },
-  { key: 'p10', name: 'P10 活动报名表单', path: '/', expect: ['报名'], click: null }
+  { key: 'p10', name: 'P10 活动报名表单', path: '/', expect: ['报名'], click: null },
+  { key: 'p12', name: 'P12 前台商城·首页（列表+筛选）', path: '/', expect: ['Campus2Hand', '共 10 件闲置'], click: null },
+  { key: 'p12d', name: 'P12 前台商城·详情页加购', path: '/goods/3', expect: ['全新瑜伽垫', '留言'], click: '加入购物车' }
 ]
 
 // ── 极简 CDP 客户端 ──────────────────────────────────────────
@@ -164,11 +166,11 @@ async function main() {
       const missing = c.expect.filter((k) => !info.text.includes(k))
       if (missing.length) throw new Error(`页面缺少预期内容：${missing.join('、')}`)
 
-      // 收集浏览器报错
+      // 收集浏览器报错（favicon 之类的 404 不算失败）
       const errs = cdp.events
         .filter((e) => e.method === 'Log.entryAdded' && e.params.entry.level === 'error')
+        .filter((e) => !/favicon/i.test(`${e.params.entry.url || ''} ${e.params.entry.text}`))
         .map((e) => e.params.entry.text)
-        .filter((t) => !/favicon|ERR_CONNECTION_REFUSED.*favicon/i.test(t))
       if (errs.length) throw new Error(`浏览器控制台报错：${errs[0].slice(0, 140)}`)
 
       // 交互：点一个按钮，看 DOM 变没变

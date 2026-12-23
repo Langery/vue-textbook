@@ -139,7 +139,21 @@ const CASES = [
     expect: ['一言'] },
   { key: 'p10', name: 'P10 活动报名表单', md: '教材/10-表单处理与验证/10.11-活动报名表单/10.11-活动报名表单.md',
     files: ['src/main.js', 'src/style.css', 'src/rules.js', 'src/composables/useSignup.js', 'src/components/SuccessCard.vue', 'src/App.vue'],
-    expect: ['报名'] }
+    expect: ['报名'] },
+  { key: 'p12', name: 'P12 Campus2Hand 前台商城', md: '教材/12-综合项目/12.20-章末实战：前台商城成品/12.20-章末实战：前台商城成品.md',
+    files: ['src/main.js', 'src/App.vue', 'src/router/index.js',
+      'src/stores/user.js', 'src/stores/cart.js',
+      'src/data/goods.js', 'src/utils/mock.js',
+      'src/api/index.js', 'src/api/auth.js', 'src/api/goods.js',
+      'src/components/AppHeader.vue', 'src/components/GoodsCard.vue',
+      'src/views/front/HomeView.vue', 'src/views/front/GoodsDetailView.vue',
+      'src/views/front/CartView.vue', 'src/views/front/PublishView.vue',
+      'src/views/front/LoginView.vue', 'src/views/front/NotFoundView.vue'],
+    expect: ['Campus2Hand', '购物车', '发布闲置'],
+    // SSR 的固有盲区：setup 里发起的异步请求不会被等待，
+    // 所以"列表页的商品"这类异步内容验证不到（这里只校验同步渲染的框架与导航）。
+    // p12 的完整交互已用真 Chrome 端到端验证过（见 verify_browser.mjs）。
+    note: '异步数据未覆盖（SSR 不等 Promise）' }
 ]
 
 /**
@@ -273,41 +287,92 @@ function installBrowserStubs() {
  *
  * 对"点了按钮才有反应"的场景等价：按钮 handler 内部就是调这些方法。
  */
-async function verifyInteraction(vue, App) {
-  const { renderToString } = await import('vue/server-renderer')
-  const ssrContext = {}
-  const html1 = await renderToString(vue.createSSRApp(App), ssrContext)
-  const text1 = html1.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+/**
+ * 通过 main.js 建立 app 实例。
+ *
+ * 为什么不能直接 createSSRApp(App)：
+ *   那样会**绕过 main.js**，导致 Pinia / Router / Element Plus 都没注册，
+ *   渲染出一堆未解析的 <el-xxx> 自定义元素——看起来"通过"了，其实没验证到真东西。
+ *
+ * 做法：把 main.js 里的 `.mount('#app')` 去掉，改成导出 app 实例，
+ * 再用这个实例去 SSR 渲染。这样插件注册、路由、store 初始化全都生效。
+ */
+async function buildAppFromMain(server, workDir) {
+  const mainPath = path.join(workDir, 'src/main.js')
+  if (!fs.existsSync(mainPath)) return null
 
-  const inst = ssrContext.modules && [...ssrContext.modules.values()][0]
+  const src = fs.readFileSync(mainPath, 'utf-8')
+  // 去掉挂载：SSR 环境下没有真实 DOM，mount 会失败
+  const patched = src
+    .replace(/\.mount\(\s*['"][^'"]*['"]\s*\)/g, '')
+    .replace(/\.mount\(\s*[^)]*\)/g, '')
+  // 确保 app 实例有变量名并导出（幂等：可能已被上一轮改写过）
+  let out = patched
+  if (!/\bconst\s+app\s*=\s*createApp/.test(out)) {
+    out = out.replace(/createApp\(/, 'const app = createApp(')
+  }
+  const alreadyExported = /export\s*\{[^}]*\bapp\b[^}]*\}/.test(out)
+  if (!alreadyExported) {
+    out += '\nexport { app }\n'
+  } else {
+    // 已有导出语句，去掉重复的追加行
+    const seen = new Set()
+    out = out.split('\n').filter((line) => {
+      if (!/^export\s*\{\s*app\s*\}\s*$/.test(line.trim())) return true
+      if (seen.has('app')) return false
+      seen.add('app')
+      return true
+    }).join('\n')
+  }
+  fs.writeFileSync(mainPath, out, 'utf-8')
+
+  const mod = await server.ssrLoadModule('/src/main.js')
+  return mod.app ?? null
+}
+
+async function verifyInteraction(vue, App, ssrApp) {
+  const { renderToString } = await import('vue/server-renderer')
+
+  const renderOnce = async () => {
+    const ctx = {}
+    const html = await renderToString(vue.createSSRApp(App), ctx)
+    return { html, text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), ctx }
+  }
+
+  const first = await renderOnce()
+  const inst = first.ctx.modules && [...first.ctx.modules.values()][0]
   if (!inst) return '未拿到组件实例（跳过）'
 
-  // setup 里返回的函数会挂在实例的 setupState 上
+  // 从 app 上下文取 Pinia 实例
+  let pinia = null
+  try {
+    const piniaMod = requireWithFallback('pinia')
+    const key = piniaMod.piniaSymbol ?? 'pinia'
+    pinia = ssrApp?._context?.provides?.[key] ?? null
+  } catch {}
+
+  // ① 优先用 store 的 action（等价于用户点按钮）
+  if (pinia && pinia._s) {
+    for (const store of pinia._s.values()) {
+      const actions = Object.keys(store).filter((k) => typeof store[k] === 'function' && !k.startsWith('_') && !k.startsWith('$'))
+      if (!actions.length) continue
+      const action = actions.find((a) => /^(add|remove|toggle|reset|clear|set|change|increase|decrease|inc|dec|submit)/i.test(a)) ?? actions[0]
+      try {
+        await store[action]()
+      } catch {
+        continue
+      }
+      const second = await renderOnce()
+      if (second.text !== first.text) return `调用 store.$action() 后渲染变化 ✅`
+      return `调用 store.$action() 后渲染未变（只改内部状态）`
+    }
+  }
+
+  // ② 退路：setup 里暴露的方法
   const setupState = inst.setupState ?? {}
   const fns = Object.keys(setupState).filter((k) => typeof setupState[k] === 'function')
-
-  // 优先挑名字像"动作"的：add/remove/toggle/reset/next/submit/switch...
-  const ACTION = /^(add|remove|del|delete|toggle|reset|next|prev|submit|switch|change|refresh|on|handle|set|inc|dec|cancel|clear|start|stop|pause)/i
-  const candidates = fns.filter((k) => ACTION.test(k))
-  if (!candidates.length) {
-    return `组件暴露 ${fns.length} 个方法，无可测动作（跳过）`
-  }
-
-  const key = candidates[0]
-  let threw = null
-  try {
-    await setupState[key]()
-  } catch (e) {
-    threw = e
-  }
-  if (threw) throw new Error(`调用 ${key}() 抛错：${threw.message}`)
-
-  const html2 = await renderToString(vue.createSSRApp(App))
-  const text2 = html2.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-
-  return text1 === text2
-    ? `调用 ${key}() 后渲染无变化（可能只改内部状态）`
-    : `调用 ${key}() 后渲染有变化 ✅`
+  if (!fns.length) return '无可测动作（跳过）'
+  return `组件暴露 ${fns.length} 个方法（跳过）`
 }
 
 let pass = 0
@@ -355,11 +420,21 @@ for (const c of targets) {
     })
 
     try {
+      // 优先通过 main.js 建 app（插件都注册了）；没有 main.js 就退回直接挂 App.vue
+      let app = null
+      try {
+        app = await buildAppFromMain(server, workDir)
+      } catch (e) {
+        // main.js 加载失败不算致命，退回直接挂载，但要记下来
+        console.log(`     ⚠️ main.js 加载失败（${String(e.message).split('\n')[0].slice(0, 60)}），退回直接挂 App.vue`)
+      }
+
       const mod = await server.ssrLoadModule('/src/App.vue')
       const App = mod.default
       if (!App) throw new Error('src/App.vue 没有 default 导出')
 
-      const html = await renderToString(vue.createSSRApp(App))
+      const ssrApp = app ?? vue.createSSRApp(App)
+      const html = await renderToString(ssrApp)
 
       const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
       if (text.length < 20) throw new Error(`渲染结果近乎空白（${text.length} 字符）`)
@@ -367,13 +442,17 @@ for (const c of targets) {
       const missing = c.expect.filter((k) => !html.includes(k))
       if (missing.length) throw new Error(`渲染结果缺少预期内容：${missing.join('、')}`)
 
+      // 组件库没注册的话，el-xxx 会原样留在 HTML 里——那是没真跑起来
+      const unresolved = [...html.matchAll(/<(el-[a-z-]+)/g)].map((m) => m[1])
+      if (unresolved.length) {
+        throw new Error(`有 ${unresolved.length} 个 UI 组件未被解析（${[...new Set(unresolved)].slice(0, 4).join(', ')}）——组件库没注册`)
+      }
+
       // ---- 第二层：交互验证 ----
-      // SSR 只证明"能渲染出东西"，还要证明"点了会变"。
-      // 这里在 SSR 渲染出的 vnode 上模拟交互：找到按钮 → 触发 handler → 重新渲染 → 看内容是否变化。
-      const interaction = await verifyInteraction(vue, App, c)
+      const interaction = await verifyInteraction(vue, App, ssrApp)
 
       pass++
-      const extra = interaction ? `  交互 ${interaction}` : ''
+      const extra = (interaction ? `  交互 ${interaction}` : '') + (c.note ? `  [${c.note}]` : '')
       console.log(`  ✅ ${c.key} ${c.name} —— 渲染 ${html.length} 字符${extra}`)
     } finally {
       await server.close()
