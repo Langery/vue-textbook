@@ -599,8 +599,9 @@ def make_chapter_html(ch: dict, source: Path) -> str:
         # 去掉文件自身的 H1（页面已有章节标题）
         text = re.sub(r"^#\s+.+?\n", "", text, count=1, flags=re.MULTILINE)
         body = rewrite_internal_links(add_code_copy_buttons(md_to_html(text)), f, source)
+        body = add_h2_anchors(body, "sec-G-术语索引")
         return (
-            f'<section id="ch-glossary" class="chapter" style="--ch-bg: {theme["bg"]}; --ch-accent: {theme["accent"]};">'
+            f'<section id="ch-G" class="chapter" style="--ch-bg: {theme["bg"]}; --ch-accent: {theme["accent"]};">'
             f'<div class="chapter-cover">'
             f'<div class="chapter-header">'
             f'<span class="chapter-icon">{theme["icon"]}</span>'
@@ -611,7 +612,7 @@ def make_chapter_html(ch: dict, source: Path) -> str:
             f'</div>'
             f'</div>'
             f'</div>'
-            f'<div class="chapter-body">{body}</div>'
+            f'<article id="sec-G-术语索引" class="chapter-body">{body}</article>'
             f'</section>'
         )
 
