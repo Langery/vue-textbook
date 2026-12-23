@@ -18,3 +18,19 @@ yiww3n1r
 教材/bvfhen9a
 教材/psjxvw6d
 教材/vc8x_2eu
+
+# ── 2026-12-21 补：沙箱/子代理残留与工作备份 ──
+# 子代理沙箱临时文件（内容为 "blat"）
+4n00lpg9
+9iuyln5p
+pcpzxf4m
+教材/koc25jgo
+# WorkBuddy 自己的媒体缓存元数据（不是教材内容）
+*.miora
+# 改前备份目录（保留在本地，不进版本库）
+_backup-*/
+# 本地开发产物
+_dev_artifacts/
+
+# 过程产物（审查报告，不进版本库）
+审查报告-*.md
