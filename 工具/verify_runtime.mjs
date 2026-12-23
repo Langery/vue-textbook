@@ -153,6 +153,28 @@ const CASES = [
     // SSR 的固有盲区：setup 里发起的异步请求不会被等待，
     // 所以"列表页的商品"这类异步内容验证不到（这里只校验同步渲染的框架与导航）。
     // p12 的完整交互已用真 Chrome 端到端验证过（见 verify_browser.mjs）。
+    note: '异步数据未覆盖（SSR 不等 Promise）' },
+  { key: 'p12b', name: 'P12B Campus2Hand 管理后台', md: '教材/12-综合项目/12.21-章末实战：管理后台成品/12.21-章末实战：管理后台成品.md',
+    files: ['src/main.js', 'src/App.vue', 'src/router/index.js',
+      'src/stores/user.js', 'src/stores/cart.js',
+      'src/data/goods.js', 'src/data/orders.js', 'src/utils/mock.js', 'src/utils/orderStatus.js',
+      'src/api/index.js', 'src/api/auth.js', 'src/api/goods.js', 'src/api/order.js', 'src/api/stats.js',
+      'src/components/AppHeader.vue', 'src/components/GoodsCard.vue',
+      'src/components/admin/StatCard.vue', 'src/components/admin/SalesChart.vue', 'src/components/admin/OrderChart.vue',
+      'src/views/admin/Layout.vue', 'src/views/admin/Dashboard.vue',
+      'src/views/admin/GoodsList.vue', 'src/views/admin/GoodsForm.vue',
+      'src/views/admin/OrderList.vue', 'src/views/admin/OrderDetail.vue',
+      'src/views/front/HomeView.vue', 'src/views/front/GoodsDetailView.vue',
+      'src/views/front/CartView.vue', 'src/views/front/PublishView.vue',
+      'src/views/front/LoginView.vue', 'src/views/front/NotFoundView.vue'],
+    expect: ['管理后台', '闲置物品管理', '交易订单', '数据看板'],
+    // 后台是子路由，必须先跳过去并等导航完成，RouterView 里才有内容
+    awaitRouter: true,
+    ssrRoute: '/admin/dashboard',
+    // 预置管理员登录态：让路由守卫的"角色校验"真正走到放行分支，
+    // 而不是靠教材代码里的 SSR 放行口子绕过去。
+    // ⚠️ 守卫逻辑是真的在跑——把 seed 去掉，p12b 就会因未登录被踢到 /login 而失败。
+    storageSeed: { 'c2h-token': 'mock-admin-token', 'c2h-nickname': '管理员', 'c2h-role': 'admin' },
     note: '异步数据未覆盖（SSR 不等 Promise）' }
 ]
 
@@ -217,8 +239,10 @@ const pluginVue = pluginVueMod.default ?? pluginVueMod
  * 所以这里补一套最小 stub，让组件的真实逻辑（读写 localStorage、
  * 操作 DOM、起定时器）能跑起来。
  */
-function installBrowserStubs() {
+function installBrowserStubs(storageSeed = {}) {
   const store = new Map()
+  // 预置的键值（例：管理员登录态），让"有权限才放行"的守卫能真正走到放行分支
+  for (const [k, v] of Object.entries(storageSeed)) store.set(String(k), String(v))
 
   globalThis.localStorage = {
     getItem: (k) => (store.has(String(k)) ? store.get(String(k)) : null),
@@ -274,6 +298,25 @@ function installBrowserStubs() {
   define('IntersectionObserver', globalThis.IntersectionObserver ?? class {
     observe() {} unobserve() {} disconnect() {} takeRecords() { return [] }
   })
+
+  // ⚠️ 必须补 history：vue-router 在 finalizeNavigation 里会读 `history.state`
+  //    （判断"是不是第一次导航"）。SSR 环境没有 window.history，
+  //    缺了会抛 "ReferenceError: history is not defined"，
+  //    初始导航直接失败 → <RouterView> 渲染成空。
+  define('history', globalThis.history ?? {
+    state: null,
+    scrollRestoration: 'auto',
+    length: 1,
+    back() {}, forward() {}, go() {},
+    pushState() {}, replaceState() {}
+  })
+
+  // ⚠️ 必须补全局事件 API：Element Plus 内部用 @vueuse/core 的
+  //    useEventListener(window, ...) 注册监听，而 window 就是 globalThis。
+  //    缺 addEventListener 会抛 "el.addEventListener is not a function"。
+  define('addEventListener', globalThis.addEventListener ?? (() => {}))
+  define('removeEventListener', globalThis.removeEventListener ?? (() => {}))
+  define('dispatchEvent', globalThis.dispatchEvent ?? (() => true))
 }
 
 /**
@@ -335,7 +378,14 @@ async function verifyInteraction(vue, App, ssrApp) {
 
   const renderOnce = async () => {
     const ctx = {}
-    const html = await renderToString(vue.createSSRApp(App), ctx)
+    let html
+    try {
+      html = await renderToString(vue.createSSRApp(App), ctx)
+    } catch (e) {
+      // 裸 app 没注册 UI 组件库（el-xxx / v-loading 都解析不了）→
+      // 换用 main.js 建出来的、带全部插件的 app 再试一次
+      html = await renderToString(ssrApp ?? vue.createSSRApp(App), ctx)
+    }
     return { html, text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), ctx }
   }
 
@@ -384,7 +434,7 @@ for (const c of targets) {
   fs.mkdirSync(workDir, { recursive: true })
 
   try {
-    installBrowserStubs()
+    installBrowserStubs(c.storageSeed)
     extractApp(c, workDir)
 
     // 补齐脚手架
@@ -434,6 +484,26 @@ for (const c of targets) {
       if (!App) throw new Error('src/App.vue 没有 default 导出')
 
       const ssrApp = app ?? vue.createSSRApp(App)
+
+      // 可选：等路由的初始导航完成。
+      // SSR 里初始导航是异步的（要 await 动态 import 的组件），不等它的话
+      // <RouterView> 渲染出来是空的 —— 子路由页面（后台 Layout 等）根本看不到。
+      if (c.awaitRouter) {
+        const routerInstance = ssrApp?.config?.globalProperties?.$router
+        if (routerInstance) {
+          // ssrRoute：先跳到要验证的路由（后台是子路由，必须显式跳过去）
+          if (c.ssrRoute) {
+            try { await routerInstance.push(c.ssrRoute) } catch (e) {
+              console.log(`     ⚠️ 跳转到 ${c.ssrRoute} 失败：${String(e.message).split('\n')[0].slice(0, 80)}`)
+            }
+          }
+          await Promise.race([
+            routerInstance.isReady(),
+            new Promise((resolve) => setTimeout(resolve, 5000))   // 兜底，别把工具卡死
+          ])
+        }
+      }
+
       const html = await renderToString(ssrApp)
 
       const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
