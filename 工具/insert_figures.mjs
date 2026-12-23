@@ -100,6 +100,12 @@ const FIGS = [
     anchor: null, alt: '选项式 API、组合式 API 与 React 的组织方式对比' },
 
   // ── 第 5 章 ──
+  { fig: '图5-3.svg', ch: '05-Props和事件', sec: '05.3-Props的规矩：只读',
+    anchor: '## 🤔 一、为什么 Props 是只读的？', alt: 'Props 的只读性原则：父传子是单向的' },
+  { fig: '图5-4.svg', ch: '05-Props和事件', sec: '05.4-解构Props：写得简洁点',
+    anchor: '## 💡 三、defineProps 的对象语法', alt: 'defineProps 的解构写法与默认值' },
+  { fig: '图5-5.svg', ch: '05-Props和事件', sec: '05.5-事件处理：让组件活起来',
+    anchor: '## 💡 二、defineEmits 基本语法', alt: '事件触发时序：从用户操作到父组件回调' },
   { fig: '图5-6.svg', ch: '05-Props和事件', sec: '05.6-事件传参：emit的姿势',
     anchor: null, alt: 'defineEmits 与 $emit 传参：子触发父接收' },
   { fig: '图5-8.svg', ch: '05-Props和事件', sec: '05.7-v-model双向绑定',

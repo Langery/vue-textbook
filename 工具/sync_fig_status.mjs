@@ -82,15 +82,21 @@ for (const chDir of fs.readdirSync(BOOK)) {
     }
 
     if (i > tableStart && i < tableEnd) {
-      // 分隔行
-      if (!/^\|\s*\d+-\d+\s*\|/.test(line)) {
+      // 分隔行：独立判断，别和数据行混在一起
+      // ⚠️ 之前把「不是数据行」一律当分隔行处理，结果第 12 章那种
+      //    `| 图12-2 | 主题 | ✅ 已完成 | 12.2 |` 格式的表，
+      //    每一行都被替换成分隔行——跑一次就把整张配图表清空了。
+      if (/^\|[\s\-:|]+\|/.test(line)) {
         out.push('|---|---|---|---|')
         continue
       }
-      const row = line.match(/^\|\s*(\d+-\d+)\s*\|(.*?)\|\s*(已完成|待做)\s*\|(?:\s*([^|]*?)\s*\|)?\s*$/)
+
+      // 数据行：首列可能是 `12-2` 也可能是 `图12-2`；状态可能带 ✅ 前缀
+      const row = line.match(/^\|\s*((?:图)?\d+-\d+)\s*\|(.*?)\|\s*(?:✅\s*)?(已完成|待做)\s*\|(?:\s*([^|]*?)\s*\|)?\s*$/)
       if (!row) { out.push(line); continue }
 
-      const id = row[1]
+      const id = row[1].replace(/^图/, '')      // 归一化成 "12-2"
+      const idCell = row[1]                    // 首列原样保留（12-2 或 图12-2）
       const topic = row[2].trim()
       const file = path.join(IMG, chDir, `图${id}.svg`)
       const exists = fs.existsSync(file)
@@ -106,7 +112,7 @@ for (const chDir of fs.readdirSync(BOOK)) {
         refCell = list.length > 2 ? `${list.slice(0, 2).join('、')} 等 ${list.length} 处` : list.join('、')
       }
 
-      const newLine = `| ${id} | ${topic} | ${status} | ${refCell} |`
+      const newLine = `| ${idCell} | ${topic} | ${status} | ${refCell} |`
       if (newLine !== line) modified = true
       out.push(newLine)
       continue
@@ -124,6 +130,29 @@ for (const chDir of fs.readdirSync(BOOK)) {
   }
 
   if (modified) {
+    // ⚠️ 写盘前的守恒检查：表格的数据行数必须与原文一致。
+    //    之前这个脚本会把不认识的行当成分隔行替换掉，导致整张表被清空——
+    //    现在宁可什么都不改，也不能把读者的数据写没了。
+    const dataRows = (arr) => {
+      let n = 0
+      let inTable = false
+      for (const l of arr) {
+        if (/^\|\s*图号\s*\|/.test(l)) { inTable = true; continue }
+        if (!inTable) continue
+        if (!l.trim().startsWith('|')) { inTable = false; continue }
+        if (/^\|[\s\-:|]+\|/.test(l)) continue      // 分隔行
+        n++
+      }
+      return n
+    }
+    const before = dataRows(lines)
+    const after = dataRows(out)
+    if (after !== before) {
+      console.log(`  ⚠️  ${chDir}/README.md —— 数据行数 ${before} → ${after}，已跳过（不写入）`)
+      skipped++
+      continue
+    }
+
     fs.writeFileSync(readme, out.join('\n'))
     changed++
     console.log(`  ✅ ${chDir}/README.md —— 共 ${total} 张，已完成 ${done} 张`)

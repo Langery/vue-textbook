@@ -41,11 +41,9 @@
 
 ## 📋 本章小节
 
-| 节 | 标题 | 课时 |
-|---|---|---|
-
 | 节 | 标题 | 本节要点 | 课时 |
 |---|---|---|---|
+| 7.1 | 组合式 API 是啥 | 与选项式 API 的区别、`<script setup>` 基本写法 | 0.5 |
 | 7.2 | 组合式 API 的设计动机 | 解决选项式痛点、对比 Mixin | 0.5 |
 | 7.3 | computed vs watch vs methods | 三种 API 对比、选型指南 | 0.5 |
 | 7.4 | `provide` / `inject`：跨组件传数据 | 隔代传、readonly 防误改 | 0.5 |
@@ -55,8 +53,9 @@
 | **7.8** | **自定义指令** ⭐ | v-copy、v-focus、v-debounce、简写形式 | **1** |
 | **7.9** | **VueUse 生态：瑞士军刀** ⭐⭐ | useStorage/useDark/useClipboard + 200+ composable | **1** |
 | **7.10** | **`effectScope`：批量管理副作用** ⭐⭐ | 批量管理副作用、自定义 composable 基石 | **1** |
-| 7.11 | 本章小测 | 6 选择 + 5 判断 + 3 简答 + 2 编程 | 0.5 |
+| 7.11 | 本章小测 | 7 选择 + 6 判断 + 3 简答 + 2 编程 | 0.5 |
 | **7.12** | **章末实战：本地笔记（P7）** ⭐ | 本地笔记：自动保存 + 搜索防抖 + 删除确认，全程手写 composable | **1** |
+| **合计** | **12 节** |  | **8.5** |
 
 ---
 
@@ -77,6 +76,23 @@
 
 | 图号 | 主题 | 状态 | 正文引用 |
 |---|---|---|---|
+| 7-1 | 组合式 API vs 选项式 API 对比 | 已完成 | 07.1 |
+| 7-2 | Mixin vs Composable 复用对比 | 已完成 | 07.6 |
+| 7-3 | shallowRef vs ref 响应式范围 | 已完成 | 07.2 |
+| 7-4 | readonly 防子组件误改 | 已完成 | 07.4 |
+| 7-5 | computed 缓存机制 | 已完成 | 07.3 |
+| 7-6 | computed vs watch vs methods 决策图 | 已完成 | 07.3 |
+| 7-7 | provide/inject 数据流 | 已完成 | 07.4 |
+| 7-8 | Symbol Key 防命名冲突 | 已完成 | 07.5 |
+| 7-9 | Composable 结构模板 | 已完成 | 07.6 |
+| 7-10 | useDebounce 时序图 | 已完成 | 07.7 |
+| 7-11 | useLocalStorage 同步流程 | 已完成 | 07.7 |
+| 7-12 | 自定义指令生命周期 | 已完成 | 07.8 |
+| 7-13 | v-copy / v-focus / v-debounce 用法总览 | 已完成 | 07.8 |
+| 7-14 | VueUse 生态总览（200+ composable 分类） | 已完成 | 07.9 |
+| 7-15 | useStorage 工作原理（ref ↔ localStorage） | 已完成 | 07.9 |
+| 7-16 | useDark 工作原理（系统偏好 → Class → Tailwind） | 已完成 | 07.9 |
+| 7-17 | useClipboard 流程 | 已完成 | 07.9 |
 
 ---
 
@@ -100,6 +116,26 @@
 
 | 术语 | 一句话解释 | 首现节号 |
 |---|---|---|
+| `组合式 API` | Vue 3 主推的组织代码方式，把同一功能的数据、方法、监听等写在 setup 中聚合。 | 7.1 |
+| `选项式 API` | Vue 2 传统写法，按 data、methods、computed、watch 等类型分块组织组件代码。 | 7.1 |
+| `<script setup>` | 组合式 API 的语法糖写法，在单文件组件中直接写逻辑，无需 export default 选项。 | 7.1 |
+| `Mixin` | Vue 2 时代复用逻辑的混入机制，存在命名冲突、来源不透明、隐式耦合等问题。 | 7.2 |
+| `composable` | 以 use 开头、封装独立功能并返回响应式状态与方法的组合式函数，如 useMouse。 | 7.2 |
+| `命名冲突` | 多个 Mixin 或来源的同名属性互相覆盖、难以排查的问题，composable 通过显式解构规避。 | 7.2 |
+| `provide` | 祖先组件向所有后代注入数据的 API，配合 inject 实现隔代传值、跳过中间层。 | 7.4 |
+| `inject` | 后代组件获取祖先 provide 数据的 API，按 key 读取注入值，可选默认值。 | 7.4 |
+| `Prop Drilling` | 中间层组件被迫逐级转发不关心的 Props 的传值现象，可用 provide/inject 消除。 | 7.4 |
+| `readonly` | 把对象包装为只读的 API，常用于 provide 传值防止子组件误改共享数据。 | 7.4 |
+| `Symbol` | 用 Symbol 作为 provide/inject 的 key，可避免字符串 key 的命名冲突问题。 | 7.5 |
+| `useXxx 约定` | composable 的命名规范：函数以 use 开头、大写名词结尾，如 useMouse、useFetch。 | 7.6 |
+| `防抖` | 多次触发只执行最后一次的技术，常用于搜索输入，减少无效请求、提升性能。 | 7.7 |
+| `useDebounce` | 封装防抖逻辑的 composable，监听源值变化延迟更新，返回防抖后的 ref。 | 7.7 |
+| `useLocalStorage` | 让 ref 与 localStorage 双向同步的 composable，刷新页面后数据依然保留。 | 7.7 |
+| `自定义指令` | 用 v-xxx 声明式给元素挂载 DOM 行为的复用机制，如 v-copy、v-focus、v-debounce。 | 7.8 |
+| `VueUse` | Vue 官方团队维护的 composable 工具库，提供 200+ 个开箱即用的组合式函数。 | 7.9 |
+| `useStorage` | VueUse 提供的响应式 localStorage 封装，一行代码实现持久化读写与多 Tab 同步。 | 7.9 |
+| `effectScope` | 批量管理副作用的"作用域容器"，域内所有 watcher/computed 可经 stop() 一次停掉。 | 7.10 |
+| `onScopeDispose` | 在 effectScope 内注册清理函数的 API，作用域停止时统一执行回收逻辑。 | 7.10 |
 
 ---
 
