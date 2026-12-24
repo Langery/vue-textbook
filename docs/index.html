@@ -2169,6 +2169,12 @@ npm -v
 <p>打开 <a href="https://code.visualstudio.com/">VS Code 官网</a>，下载对应系统的安装包。</p>
 <h3>步骤 2：装上</h3>
 <p>双击安装，<strong>全部默认设置</strong>就行。</p>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：装完后要在终端里用 <code>code</code> 命令验证（后面练习会用到），它能不能用取决于 <code>PATH</code> 环境变量——<code>PATH</code> 就是终端找命令的&rdquo;搜索路径清单&rdquo;，命令只有进这个清单，终端输入时才找得到。
+- <strong>Windows</strong>：安装时第一步勾选「添加到 PATH（Add to PATH）」即可，默认是勾上的；
+- <strong>macOS</strong>：打开 VS Code，按 <code>Cmd+Shift+P</code> 打开命令面板，输入并执行 <strong>Shell Command: Install &lsquo;code&rsquo; command in PATH</strong>，一次性配好。</p>
+<p>装完新开一个终端窗口（老窗口不会读到新 PATH），输入 <code>code -v</code> 能打印版本号就成功了。终端报&rdquo;command not found&rdquo;，就是这一步没做。</p>
+</blockquote>
 <h3>步骤 3：装 Vue 官方插件（Volar）</h3>
 <p>打开 VS Code → 左侧栏点 <strong>Extensions</strong>（方块图标）→ 搜索 <code>Vue</code> → 找到 <strong>Vue (Official)</strong> 由 Vue.js 官方发布 → 点 Install。</p>
 <blockquote class="quote-chat">
@@ -2333,7 +2339,7 @@ cd C:\Users\你的用户名\Desktop
 1. <strong>下载</strong> <code>create-vue</code>（Vue 官方脚手架工具）
 2. <strong>运行</strong>它，向你提几个问题</p>
 <p><img width="700" height="360" loading="lazy" alt="图 1-6：npm create vue@latest 运行时的交互" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MDAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNzAwIDM2MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiI+PHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiNmZmYiLz48cmVjdCB3aWR0aD0iNzAwIiBoZWlnaHQ9IjM2MCIgZmlsbD0iIzFlMWUxZSIgcng9IjYiLz48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNzAwIiBoZWlnaHQ9IjI4IiBmaWxsPSIjMzMzIiByeD0iNiIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iMTQiIHI9IjUiIGZpbGw9IiNmZjVmNTYiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjE0IiByPSI1IiBmaWxsPSIjZmZiZDJlIi8+PGNpcmNsZSBjeD0iNTIiIGN5PSIxNCIgcj0iNSIgZmlsbD0iIzI3YzkzZiIvPjx0ZXh0IHg9IjM1MCIgeT0iMTkiIGZpbGw9IiNhYWEiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPue7iOerrzwvdGV4dD48dGV4dCB4PSIzMCIgeT0iNjAiIGZpbGw9IiMwZjAiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPiQgbnBtIGNyZWF0ZSB2dWVAbGF0ZXN0PC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSI4OCIgZmlsbD0iI2NjYyIgZm9udC1zaXplPSIxMyIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+VnVlLmpzIC0gVGhlIFByb2dyZXNzaXZlIEphdmFTY3JpcHQgRnJhbWV3b3JrPC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSIxMTUiIGZpbGw9IiMwZmYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPuKclCBQcm9qZWN0IG5hbWU6IC4uLiBteS12dWUtYXBwPC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSIxNDIiIGZpbGw9IiMwZmYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPuKclCBBZGQgVHlwZVNjcmlwdD8gLi4uIE5vPC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSIxNjkiIGZpbGw9IiMwZmYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPuKclCBBZGQgSlNYIFN1cHBvcnQ/IC4uLiBObzwvdGV4dD48dGV4dCB4PSIzMCIgeT0iMTk2IiBmaWxsPSIjMGZmIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj7inJQgQWRkIFZ1ZSBSb3V0ZXI/IC4uLiBZZXM8L3RleHQ+PHRleHQgeD0iMzAiIHk9IjIyMyIgZmlsbD0iIzBmZiIgZm9udC1zaXplPSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+4pyUIEFkZCBQaW5pYT8gLi4uIFllczwvdGV4dD48dGV4dCB4PSIzMCIgeT0iMjUwIiBmaWxsPSIjMGZmIiBmb250LXNpemU9IjE0IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj7inJQgQWRkIFZpdGVzdD8gLi4uIE5vPC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSIyODUiIGZpbGw9IiMwZjAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPlNjYWZmb2xkaW5nIHByb2plY3QgaW4gLi9teS12dWUtYXBwLi4uPC90ZXh0Pjx0ZXh0IHg9IjMwIiB5PSIzMTAiIGZpbGw9IiMwZjAiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPkRvbmUuIE5vdyBydW46PC90ZXh0Pjx0ZXh0IHg9IjUwIiB5PSIzNDAiIGZpbGw9IiNmZmYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPiAgY2QgbXktdnVlLWFwcCAmJiBucG0gaW5zdGFsbCAmJiBucG0gcnVuIGRldjwvdGV4dD48L3N2Zz4="></p>
-<h3>步骤 3：回答 6 个问题</h3>
+<h3>步骤 3：回答 8 个问题</h3>
 <p>你会看到一系列提问，<strong>挨个回答</strong>：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -3580,8 +3586,9 @@ const hobby = '你的爱好'
 <blockquote>
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 1.3 / 1.4 / 1.5 对应小节。</p>
 </blockquote>
-<h3>Step 1：用 Vite 建一个干净的 Vue 工程（回顾 1.3）</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npm create vite@latest name-card -- --template vue
+<h3>Step 1：创建一个干净的 Vue 工程（回顾 1.3）</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npm create vue@latest
+# 项目名填 name-card，其余问题全部回车选 No（和 1.3 完全同一套命令）
 cd name-card &amp;&amp; npm install &amp;&amp; npm run dev
 </code></pre></div>
 <p>把 <code>App.vue</code> 里默认的计数器模板、<code>HelloWorld</code> 引用和多余样式全部清掉，只留一个最简组件壳。</p>
@@ -3603,14 +3610,23 @@ const siteName = ref('Campus2Hand · 个人名片站')
 <h3>Step 3：抽一个 <code>ProfileCard</code> 组件（回顾 1.5 &ldquo;实战 3&rdquo;）</h3>
 <p>在 <code>src/components/</code> 下新建组件文件，把名片卡片的模板和样式搬进去，再在 <code>App.vue</code> 顶部 <code>import ProfileCard from './components/ProfileCard.vue'</code>，像用普通标签一样 <code>&lt;ProfileCard /&gt;</code> 使用它。组件里继续用 <code>ref</code> 保存属于自己的数据（如签名列表）。</p>
 <h3>Step 4：加一个&rdquo;换签名&rdquo;按钮（回顾 1.5 &ldquo;实战 2&rdquo;）</h3>
-<p>给组件加按钮，点击时轮换签名：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const signatureList = ['九成新教材，好价出~', '电车周租，宿舍楼下自提', '吉他换专业课笔记，私聊']
+<p>给组件加按钮，点击时轮换签名。注意：<code>signature</code> 是父组件传进来的 <strong>prop</strong>，组件不能直接改它（这是第 5 章才细讲的单向数据流）——所以这里让组件<strong>发一个事件</strong>告诉父组件&rdquo;我要换签名了&rdquo;，由父组件去改数据。先把下面代码照抄跑通，第 5 章会回头解释：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ProfileCard.vue 里
+const props = defineProps({ /* ... nickname、signature 等，见 Step 3 */ })
+const emit = defineEmits(['change-signature'])  // 先照着用，第 5 章详讲
+
+const signatureList = ['九成新教材，好价出~', '电车周租，宿舍楼下自提', '吉他换专业课笔记，私聊']
 function nextSignature() {
-  const idx = signatureList.indexOf(profile.value.signature)
-  profile.value.signature = signatureList[(idx + 1) % signatureList.length]
+  const idx = signatureList.indexOf(props.signature)
+  emit('change-signature', signatureList[(idx + 1) % signatureList.length])
 }
 </code></pre></div>
-<p>模板里写 <code>&lt;button @click="nextSignature"&gt;换一句签名&lt;/button&gt;</code>。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// App.vue 里：监听事件并真正改数据
+function onChangeSignature(text) {
+  profile.value.signature = text
+}
+</code></pre></div>
+<p>模板里写 <code>&lt;ProfileCard ... @change-signature="onChangeSignature" /&gt;</code>，组件内部放 <code>&lt;button @click="nextSignature"&gt;换一句签名&lt;/button&gt;</code>。</p>
 <h3>Step 5（进阶锚点）：把&rdquo;状态&rdquo;也变成数据</h3>
 <p>在 <code>profile</code> 里加一个 <code>online</code> 布尔字段，再准备&rdquo;在线接单 / 暂不接单&rdquo;两份文案：点击头像或状态区时 <code>profile.value.online = !profile.value.online</code>，模板里用插值把当前状态文案渲染出来——这样&rdquo;展示什么&rdquo;完全由 <code>ref</code> 数据决定，你已经摸到&rdquo;数据驱动页面&rdquo;的门道了（样式绑定要到第 2 章才系统学，这里先不碰）。</p>
 <hr>
@@ -3808,8 +3824,7 @@ function onToggleOnline() {
 | 删掉 `@change-signature="onChangeSignature"` | 点按钮没反应，控制台无报错——**事件没人监听就静默失效** | 1.5 事件 |
 
 > 💬 **老师备注：这版代码里有一个"故意的坑"**
-> 组件里用了 `const props = defineProps(...)`，但模板中直接写 `{ nickname }` 而不是 `{ props.nickname }`——这是对的，因为 `&lt;script setup>` 会把 `defineProps` 的返回值**自动解构到模板作用域**（Vue 3.5 的响应式 Props 解构特性）。
-> 如果你的项目 Vue 低于 3.5，模板里得写 `props.nickname`。**这也是本书要求 Vue ≥ 3.5 的原因之一。**
+> 组件里用了 `const props = defineProps(...)`，但模板中直接写 `{ nickname }` 而不是 `{ props.nickname }`——这是对的：`defineProps` 声明的 props 从 Vue 3.0 起就会**自动暴露给模板**，模板里直接写名字就能用。3.5 新增的是另一件事——「在 `&lt;script setup>` 里解构 props 也保持响应式」；模板里直接用 prop 名字从来都是老规矩，和版本无关。
 
 </details>
 
@@ -3818,7 +3833,7 @@ function onToggleOnline() {
 ## 🚀 延伸挑战（1~2 个加分项）
 
 1. **多张名片轮播**：准备 3~5 个同学的名片数据，用"上一个 / 下一个"按钮切换当前展示谁——进一步体会"改数据、页面跟着变"。
-2. **页脚年份自动更新**：页脚里的年份不要写死，用 `ref` 声明并赋值当前年份（`new Date().getFullYear()`），想想为什么"用数据而不是手写"更合理。
+2. **抽离顶栏组件**：页脚年份成品里已经用 `ref` 实现了（见 App.vue 的 `year`），别再做一遍——换个新活：把顶栏（站点名 + 导航链接）抽成独立的 `TopNav.vue` 组件，站点名用 prop 传进去。回顾 1.5「实战 3」的抽组件三步，练完你就有了拆第二个组件的手感。
 
 ---
 
@@ -4438,8 +4453,9 @@ const count = 3
 &lt;/template&gt;
 </code></pre></div>
 <p><strong>特点</strong>：Vue 自动<strong>转义 HTML</strong>——防 XSS 攻击。</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- ❌ 教学反例：v-text 是安全的，但它内部的字面量 &lt;/script&gt; 会提前闭合 SFC 的 script 标签，
-     所以这段不能直接编译。真实写法见下方说明。 --&gt;
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- 说明：这里故意用 '&lt;scr' + 'ipt&gt;' 拼接而不是直接写字面量——
+     因为 script 里一旦出现字面量的 &lt;/script&gt;，会提前闭合标签、SFC 编译失败。
+     拼接写法能正常编译，专门用来演示 v-text 的安全性。 --&gt;
 &lt;script setup&gt;
 const userInput = '&lt;scr' + 'ipt&gt;alert(&quot;XSS&quot;)&lt;/scr' + 'ipt&gt;'
 &lt;/script&gt;
@@ -4457,6 +4473,8 @@ const userInput = '&lt;scr' + 'ipt&gt;alert(&quot;XSS&quot;)&lt;/scr' + 'ipt&gt;
 </code></pre></div>
 <p><strong>特点</strong>：<strong>会解析 HTML 标签</strong>——但不安全。</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue'
+
 // ⚠️ 危险：用户输入的 HTML 永远不要用 v-html
 const userInput = ref('&lt;img src=x onerror=alert(1)&gt;')
 
@@ -4528,6 +4546,8 @@ const articleContent = ref('&lt;h2&gt;标题&lt;/h2&gt;&lt;p&gt;正文...&lt;/p&
 <p><code>v-bind</code> 把 <strong>JS 表达式的结果</strong>绑定到 <strong>HTML 属性</strong>。</p>
 <h3>基础用法</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue'
+
 const imageUrl = ref('/logo.png')
 const isActive = ref(true)
 &lt;/script&gt;
@@ -4548,6 +4568,8 @@ const isActive = ref(true)
 <h3>动态 class</h3>
 <p><strong>class 是最常用的动态属性</strong>——根据状态切换样式：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue'
+
 const isActive = ref(false)
 const hasError = ref(false)
 &lt;/script&gt;
@@ -4570,6 +4592,8 @@ const hasError = ref(false)
 <h3>动态 style</h3>
 <p><strong>style 也能动态绑定</strong>：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue'
+
 const color = ref('#42b883')
 const size = ref(20)
 &lt;/script&gt;
@@ -4664,7 +4688,7 @@ const size = ref(20)
 <li><strong>插值 <code>{ }</code></strong>：把变量渲染成文本，里面可写简单 JS 表达式，是最常用的输出姿势</li>
 <li><strong><code>v-text</code> 与 <code>v-html</code></strong>：前者是纯文本，后者解析 HTML——用 <code>v-html</code> 渲染用户输入有 XSS 风险，要谨慎</li>
 <li><strong><code>v-bind</code>（简写 <code>:</code>）</strong>：把属性、class、style 动态绑定到数据，组件传参全靠它</li>
-<li><strong><code>v-on</code>（简写 <code>@</code>）</strong>：绑定事件，下一节会正式展开</li>
+<li><strong><code>v-on</code>（简写 <code>@</code>）</strong>：绑定事件——2.1 已露过面，2.5、2.6 的实战里会反复用到，跟着写就行；组件事件的深入用法第 5 章再讲</li>
 <li><strong>模板表达式守则</strong>：只写表达式、不写语句，复杂逻辑交给 JS</li>
 </ul>
 <hr>
@@ -4886,7 +4910,7 @@ const count = ref(0)
 &lt;/template&gt;
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>{ count++ }</code> 在 Vue 3 里<strong>会报错</strong>——模板里只能&rdquo;读&rdquo;，不能&rdquo;写&rdquo;。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：注意区分——<strong>插值 <code>{ }</code> 里</strong>只能&rdquo;读&rdquo;，写 <code>{ count++ }</code> 会报错；<strong>事件处理器 <code>@click</code> 里</strong>本来就是&rdquo;改状态&rdquo;的地方，<code>count++</code> 是标准写法。限制的是插值，不是模板整体。</p>
 </blockquote>
 <p>把这四类限制汇总成一张&rdquo;红绿灯&rdquo;表，犯错前先看它：</p>
 <div class="table-wrap"><table>
@@ -4920,7 +4944,7 @@ const count = ref(0)
 <tr>
 <td><strong>④ 修改状态</strong></td>
 <td><code>{ count++ }</code></td>
-<td>模板只能&rdquo;读&rdquo;，不能&rdquo;写&rdquo;</td>
+<td>插值里只能&rdquo;读&rdquo;——它是&rdquo;展示层&rdquo;，改数据是事件的事</td>
 <td>在事件处理器里 <code>@click="count++"</code></td>
 </tr>
 </tbody>
@@ -4972,9 +4996,13 @@ const count = ref(0)
 
 &lt;!-- ✅ 好：用 computed 抽出 --&gt;
 &lt;script setup&gt;
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 
-const items = ref([...])
+const items = ref([
+  { name: '高数课本', active: true },
+  { name: '英语词典', active: false },
+  { name: '台灯', active: true }
+])
 const activeNames = computed(() =&gt;
   items.value
     .filter(i =&gt; i.active)
@@ -5127,7 +5155,7 @@ const products = ref([
 &lt;/template&gt;
 </code></pre></div>
 <h3>Vue 3：也支持多根（Fragment）</h3>
-<p><strong>Vue 3 起，上面那段多根代码可以直接运行</strong>，不会报错（下面 2.3 节会细讲 Fragment）。</p>
+<p><strong>Vue 3 起，上面那段多根代码可以直接运行</strong>，不会报错——这种&rdquo;一个组件多个顶层元素&rdquo;的写法有个官方名字叫 <strong>Fragment（碎片）</strong>，就是本节标题里说的&rdquo;多根&rdquo;。</p>
 <p><strong>但工程上仍然推荐包一层 <code>&lt;div&gt;</code></strong>，原因：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -5392,8 +5420,9 @@ const increment = () =&gt; count.value++
 <hr>
 <h2 id="sec-02-02.4-模板的三大规矩-h2-9">📝 即时练习</h2>
 <p><strong>练习 1（动手）</strong>：
-写一个<strong>故意违反 3 条规矩</strong>的组件，看 Vue 给的报错信息：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- ❌ 教学反例：故意违反 3 条规矩，保存后看 Vue 报什么错 --&gt;
+写一个<strong>故意违反规矩的组件</strong>，保存后观察哪些会报错、哪些不会：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- ❌ 教学反例：多根模板（规矩 1，Vue 3 里其实能跑）+ 插值里写语句（规矩 2，必报错），
+     保存后看控制台报什么错 --&gt;
 &lt;template&gt;
   &lt;h1&gt;标题&lt;/h1&gt;
   &lt;p&gt;{ if (ok) return 'yes' }&lt;/p&gt;
@@ -5513,6 +5542,9 @@ const score = ref(85)
   &lt;input type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; v-model.number=&quot;score&quot; /&gt;
 &lt;/template&gt;
 </code></pre></div>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>v-model</code> 是&rdquo;表单输入和数据双向绑定&rdquo;的指令，第 10 章会正式展开，这里先照着用。末尾的 <code>.number</code> 是它的<strong>修饰符</strong>——不加点的话，输入框给你的永远是字符串（<code>"90"</code>），<code>score &gt;= 90</code> 这种数字比较就会出错；加了 <code>.number</code>，Vue 会自动把输入转成真正的数字（<code>90</code>）。</p>
+</blockquote>
 <p>就和 JS 的 <code>if / else if / else</code> 一样，从上到下依次匹配，命中一个就停，后面的不执行。</p>
 <hr>
 <h3>写法四：<code>&lt;template v-if&gt;</code>（分组条件 — 不产生额外 DOM）</h3>
@@ -5578,7 +5610,7 @@ const score = ref(85)
 <details>
 <summary>🧊 深究一下：v-if 为什么能"省渲染"？</summary>
 
-`v-if` 是**惰性**的：条件为假时，它根本不创建对应的 DOM 节点，相关组件也不会挂载（不触发 `onMounted`）；条件第一次变真时，才现建。`v-show` 则不管真假都会渲染出来，只是用 CSS 的 `display` 藏住。所以"初始隐藏、很少切换"用 v-if 最省；"高频切换"用 v-show 更快（不用反复创建销毁）。
+`v-if` 是**惰性**的：条件为假时，它根本不创建对应的 DOM 节点，相关组件也不会挂载（"挂载"就是真正出现在页面上的意思，对应的"挂载完成"钩子第 6 章会讲）；条件第一次变真时，才现建。`v-show` 则不管真假都会渲染出来，只是用 CSS 的 `display` 藏住。所以"初始隐藏、很少切换"用 v-if 最省；"高频切换"用 v-show 更快（不用反复创建销毁）。
 </details>
 
 <hr>
@@ -6100,6 +6132,8 @@ Vue 按 key 匹配：
 <p><img width="720" height="360" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNzIwIDM2MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjM2MCIgZmlsbD0iI2ZhZmFmYSIvPjx0ZXh0IHg9IjM2MCIgeT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiBmb250LXNpemU9IjE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5rZXkg55qE5L2c55So77ya5pyJIGtleSB2cyDml6Aga2V5IOeahCBkaWZmIOW3ruW8gjwvdGV4dD48cmVjdCB4PSIyMCIgeT0iNTUiIHdpZHRoPSIzMzAiIGhlaWdodD0iMjg1IiBmaWxsPSIjZmZmNWY1IiBzdHJva2U9IiNlMDMxMzEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjE4NSIgeT0iODAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTAzMTMxIiBmb250LXNpemU9IjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7msqHmnIkga2V577yI5bCx5Zyw5aSN55So77yJPC90ZXh0PjxyZWN0IHg9IjQwIiB5PSIxMDUiIHdpZHRoPSIxMjAiIGhlaWdodD0iNDAiIGZpbGw9IiNmZmUzZTMiIHN0cm9rZT0iI2ZmYThhOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMTAwIiB5PSIxMzAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjYzkyYTJhIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BPC90ZXh0PjxyZWN0IHg9IjE4MCIgeT0iMTA1IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZlM2UzIiBzdHJva2U9IiNmZmE4YTgiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjI0MCIgeT0iMTMwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QjwvdGV4dD48dGV4dCB4PSIxODUiIHk9IjE2NSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNlMDMxMzEiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWIoOmZpCBBKOWktOmDqCk8L3RleHQ+PHJlY3QgeD0iNDAiIHk9IjE4MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZTNlMyIgc3Ryb2tlPSIjZmZhOGE4IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIxMDAiIHk9IjIwNSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNjOTJhMmEiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkI8L3RleHQ+PHJlY3QgeD0iMTgwIiB5PSIxODAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNDAiIGZpbGw9IiNmZmUzZTMiIHN0cm9rZT0iI2ZmYThhOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMjQwIiB5PSIyMDUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjYzkyYTJhIiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DPC90ZXh0Pjx0ZXh0IHg9IjE4NSIgeT0iMjQ1IiAgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5aSN55SoIEEg55qEIERPTSDmlL4gQiDnmoTlhoXlrrk8L3RleHQ+PHRleHQgeD0iMTg1IiB5PSIyNjUiICBmaWxsPSIjYzkyYTJhIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lr7zoh7TovpPlhaXmoYblhoXlrrnplJnkubHvvIE8L3RleHQ+PHRleHQgeD0iMTg1IiB5PSIyOTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTAzMTMxIiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CdWfvvJrnirbmgIHkuLLkvY08L3RleHQ+PHJlY3QgeD0iMzcwIiB5PSI1NSIgd2lkdGg9IjMzMCIgaGVpZ2h0PSIyODUiIGZpbGw9IiNmMGY5ZTgiIHN0cm9rZT0iIzJmOWU0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iNTM1IiB5PSI4MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuaciSBrZXnvvIjnsr7noa7ljLnphY3vvIk8L3RleHQ+PHJlY3QgeD0iMzkwIiB5PSIxMDUiIHdpZHRoPSI4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2Q4ZjVjYyIgc3Ryb2tlPSIjYTllMDk1IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI0MzAiIHk9IjEzMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkE8L3RleHQ+PHRleHQgeD0iNDMwIiB5PSIxMTUiICBmaWxsPSIjODY4ZTk2IiBmb250LXNpemU9IjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmtleTphPC90ZXh0PjxyZWN0IHg9IjQ5MCIgeT0iMTA1IiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIGZpbGw9IiNkOGY1Y2MiIHN0cm9rZT0iI2E5ZTA5NSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iNTMwIiB5PSIxMzAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CPC90ZXh0Pjx0ZXh0IHg9IjUzMCIgeT0iMTE1IiAgZmlsbD0iIzg2OGU5NiIgZm9udC1zaXplPSI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5rZXk6YjwvdGV4dD48cmVjdCB4PSI1ODAiIHk9IjEwNSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZDhmNWNjIiBzdHJva2U9IiNhOWUwOTUiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjYyMCIgeT0iMTMwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QzwvdGV4dD48dGV4dCB4PSI2MjAiIHk9IjExNSIgIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iOSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+a2V5OmM8L3RleHQ+PHRleHQgeD0iNTM1IiB5PSIxNjUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7liKDpmaQga2V5OmE8L3RleHQ+PHRleHQgeD0iNTM1IiB5PSIxODUiICBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lj6rnp7vpmaQgQe+8jEIg5ZKMIEMg5L+d5oyB5LiN5Y+YPC90ZXh0PjxyZWN0IHg9IjQzMCIgeT0iMjEwIiB3aWR0aD0iODAiIGhlaWdodD0iNDAiIGZpbGw9IiNkOGY1Y2MiIHN0cm9rZT0iI2E5ZTA5NSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iNDcwIiB5PSIyMzUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjE2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CPC90ZXh0Pjx0ZXh0IHg9IjQ3MCIgeT0iMjIwIiAgZmlsbD0iIzg2OGU5NiIgZm9udC1zaXplPSI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5rZXk6YjwvdGV4dD48cmVjdCB4PSI1MzAiIHk9IjIxMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZDhmNWNjIiBzdHJva2U9IiNhOWUwOTUiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjU3MCIgeT0iMjM1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+QzwvdGV4dD48dGV4dCB4PSI1NzAiIHk9IjIyMCIgIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iOSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+a2V5OmM8L3RleHQ+PHRleHQgeD0iNTM1IiB5PSIyODAiICBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7pgJrov4cga2V5IOeyvuehruivhuWIq++8jOmBv+WFjeeKtuaAgemUmeS5sTwvdGV4dD48dGV4dCB4PSI1MzUiIHk9IjMwNSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuinhOWIme+8muawuOi/nOeUqOWUr+S4gCBJRCDkvZwga2V5PC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMzI1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+56aB5q2i55SoIGluZGV4IOS9nCBrZXnvvIE8L3RleHQ+PC9zdmc+" alt="key 的重要性：有 key vs 无 key 的 diff 差异"></p>
 <h3>4.1 先定义子组件</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- TodoItem.vue --&gt;
+&lt;!-- 说明：defineProps 用来接父组件传来的数据、onMounted/onUnmounted 是&quot;组件出现/消失&quot;时
+     会自动执行的钩子——都先照着用，第 5、6 章会分别详讲 --&gt;
 &lt;script setup&gt;
 import { ref, onMounted, onUnmounted } from 'vue'
 
@@ -6110,18 +6144,22 @@ const props = defineProps({
 })
 
 const editing = ref(false)
+const draft = ref('')   // 编辑中的草稿——别直接改 prop，第 4 章会讲为什么
 
-// 组件挂载
+// 这两个钩子只在控制台打印日志，用来肉眼观察&quot;无 key 时节点被就地复用、
+// 有 key 时节点真正销毁重建&quot;——正是 index/无 key 状态错位的根源
 onMounted(() =&gt; {
   console.log(`[TodoItem ${props.id}] 挂载`)
 })
 
-// 组件卸载
 onUnmounted(() =&gt; {
   console.log(`[TodoItem ${props.id}] 卸载`)
 })
 
 function toggleEdit() {
+  if (!editing.value) {
+    draft.value = props.text   // 进入编辑：把 prop 拷贝到本地草稿
+  }
   editing.value = !editing.value
 }
 &lt;/script&gt;
@@ -6129,7 +6167,7 @@ function toggleEdit() {
 &lt;template&gt;
   &lt;div :class=&quot;{ done: done }&quot;&gt;
     &lt;span v-if=&quot;!editing&quot;&gt;{ text }&lt;/span&gt;
-    &lt;input v-else v-model=&quot;text&quot; /&gt;
+    &lt;input v-else v-model=&quot;draft&quot; /&gt;
     &lt;button @click=&quot;toggleEdit&quot;&gt;
       { editing ? '保存' : '编辑' }
     &lt;/button&gt;
@@ -6377,8 +6415,8 @@ function addTodo(text) {
 </thead>
 <tbody>
 <tr>
-<td><code>:key="index"</code></td>
-<td>列表增删后 index 偏移，本节前面已演示</td>
+<td><code>:key="index"</code>（动态列表）</td>
+<td>列表增删后 index 偏移，本节前面已演示；仅&rdquo;永不增删的纯静态列表&rdquo;才勉强可用（见 6.1 的优先级排序）</td>
 </tr>
 <tr>
 <td><code>:key="Math.random()"</code></td>
@@ -6627,7 +6665,7 @@ function addTodo(text) {
 <details>
 <summary>🧊 深究一下：Vue 3 为什么把 v-if 优先级调高？</summary>
 
-Vue 2 里 `v-for` 优先，写 `v-for + v-if` 虽然能跑但语义混乱（Vue 偷偷帮你过滤，性能还差）；Vue 3 把 `v-if` 提到前面，直接让这种写法"编译报错"，逼你去想清楚到底要哪种组合。这是框架在"帮你尽早暴露问题"——宁可让你在开发期红屏，也不要上线后出隐性 bug。
+Vue 2 里 `v-for` 优先，写 `v-for + v-if` 虽然能跑但语义混乱（Vue 偷偷帮你过滤，性能还差）；Vue 3 把 `v-if` 提到前面，这种写法会在**运行时**直接抛错——`v-if` 先执行时 `item` 还没被 `v-for` 定义出来，等于读一个不存在的变量（开发期控制台一片红）。这是框架在"帮你尽早暴露问题"——宁可让你在开发期报错，也不要上线后出隐性 bug。
 </details>
 
 <hr>
@@ -6903,12 +6941,12 @@ const filteredStudents = computed(() =&gt; {
 &lt;/div&gt;
 </code></pre></div>
 <p>把它放在 <code>v-for</code> 上：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;div v-for=&quot;item in hugeList&quot; :key=&quot;item.id&quot; v-memo=&quot;[item.selected]&quot;&gt;
-  &lt;!-- 只有 item.selected 变了，这一行才重新渲染 --&gt;
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;div v-for=&quot;item in hugeList&quot; :key=&quot;item.id&quot; v-memo=&quot;[item.selected, item.name, item.score]&quot;&gt;
+  &lt;!-- 只有依赖数组里的值变了，这一行才重新渲染 --&gt;
   { item.name } - { item.score }
 &lt;/div&gt;
 </code></pre></div>
-<p><code>v-memo="[item.selected]"</code> 的含义：<strong>这行只在 <code>item.selected</code> 发生变化时才更新</strong>。如果只改了其他行的 <code>selected</code>，当前行直接复用缓存。</p>
+<p><code>v-memo="[item.selected, item.name, item.score]"</code> 的含义：<strong>这行只在依赖数组里任何一个值变化时才更新</strong>。注意依赖数组要<strong>覆盖模板里实际用到的所有动态字段</strong>——这里渲染了 <code>name</code> 和 <code>score</code>，漏写它们的话，改了名字页面却不刷新（缓存命中，直接复用旧 VNode）。如果只改了其他行的 <code>selected</code>，当前行直接复用缓存。</p>
 <hr>
 <h2 id="sec-02-02.9-v-memo渲染加速-h2-5">🛠 三、语法详解</h2>
 <h3>3.1 基本语法</h3>
@@ -6973,7 +7011,7 @@ function markStart() {
   startTime = performance.now()
 }
 function logEnd(label) {
-  // 用 nextTick 确保 DOM 更新完成后再计时
+  // 用 requestAnimationFrame 等浏览器真正绘制完一帧再计时（rAF 第 7 章实战里会再次遇到）
   requestAnimationFrame(() =&gt; {
     const elapsed = (performance.now() - startTime).toFixed(2)
     console.log(`[${label}] 渲染耗时: ${elapsed}ms`)
@@ -7209,8 +7247,8 @@ setInterval(() =&gt; {
 │   ├── 加载中显示 fallback（骨架屏）
 │   └── &lt;Suspense&gt;&lt;template #default&gt;...&lt;/template&gt;&lt;template #fallback&gt;加载中...&lt;/template&gt;&lt;/Suspense&gt;
 └── v-memo（记忆缓存）
-    ├── 比 :key 更强的缓存指令
     ├── 依赖不变直接复用 VNode，跳过 diff
+    ├── 和 :key 互补：key 管&quot;认人&quot;，memo 管&quot;省渲染&quot;
     └── &lt;div v-memo=&quot;[a, b]&quot;&gt;...&lt;/div&gt;
 </code></pre></div>
 <hr>
@@ -7279,17 +7317,19 @@ const AsyncDashboard = defineAsyncComponent(() =&gt;
 </code></pre></div>
 <p>当 <code>Dashboard.vue</code> 还在网络加载时，用户看到的是&rdquo;加载中……&rdquo;；加载完成瞬间，内容自动切换。</p>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：Suspense 是 Vue 3 的&rdquo;实验性功能&rdquo;，但目前生态已经广泛支持。你在第 4 章“动态组件进阶”和第 8 章“路由与状态管理”会深入学习它。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：Suspense 是 Vue 3 的&rdquo;实验性功能&rdquo;，但目前生态已经广泛支持。你在第 4 章&rdquo;动态组件进阶&rdquo;（4.11）会深入学习它。</p>
 </blockquote>
 <hr>
 <h2 id="sec-02-02.10-模板进阶前瞻-h2-5">💡 三、v-memo —— &ldquo;记忆缓存&rdquo;</h2>
 <p>2.7 节你学了 <code>:key</code>，它让 Vue 在列表更新时识别元素身份。<code>v-memo</code> 更进一步：<strong>如果依赖没变，直接复用上次的 VNode，连 diff 都跳过</strong>。</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;template&gt;
-  &lt;!-- 只有 item.id 或 item.selected 变了，才重新渲染这个 &lt;li&gt; --&gt;
+  &lt;!-- 依赖数组必须覆盖这个元素模板里用到的每一个动态字段：
+       item.id 管&quot;认人&quot;（key 的活），item.selected 和 item.text 是模板实际渲染的内容——
+       漏掉任何一个，它变了但缓存命中，页面就会显示旧值 --&gt;
   &lt;li
     v-for=&quot;item in list&quot;
     :key=&quot;item.id&quot;
-    v-memo=&quot;[item.id, item.selected]&quot;
+    v-memo=&quot;[item.id, item.selected, item.text]&quot;
     :class=&quot;{ active: item.selected }&quot;
   &gt;
     { item.text }
@@ -7306,11 +7346,11 @@ const AsyncDashboard = defineAsyncComponent(() =&gt;
 <li><strong>Teleport</strong>：把 DOM 渲染到任意位置，专门解决弹窗/浮层被父级 <code>z-index</code> &ldquo;关住&rdquo;的问题</li>
 <li><strong>Suspense</strong>：为异步组件/异步依赖提供加载态（fallback），让页面不再&rdquo;白屏干等&rdquo;</li>
 <li><strong>v-memo</strong>：依赖数组不变时直接复用 VNode、跳过 diff，2.9 已正式学过</li>
-<li><strong>学习节奏</strong>：模板基础语法到此告一段落，Teleport / Suspense 会在第 4、9 章正式展开</li>
+<li><strong>学习节奏</strong>：模板基础语法到此告一段落，Teleport / Suspense 会在第 4 章正式展开（4.9 讲 Teleport，4.11 讲 Suspense）</li>
 </ul>
 <hr>
 <h2 id="sec-02-02.10-模板进阶前瞻-h2-7">🧭 预习清单（过渡节思考题）</h2>
-<p>本节是预告节，先不动手写代码，带着下面几个问题去第 4、9 章，学习会更有方向：</p>
+<p>本节是预告节，先不动手写代码，带着下面几个问题去第 4 章，学习会更有方向：</p>
 <ul>
 <li>弹窗为什么总被父容器 <code>overflow</code> / <code>z-index</code> 挡住？用 Teleport 把内容移到 <code>&lt;body&gt;</code> 后，父级样式还管得住它吗？</li>
 <li>异步组件加载期间，除了干巴巴的&rdquo;加载中……&rdquo;，还能给用户什么反馈？Suspense 的 <code>fallback</code> 里可以放骨架屏组件吗？</li>
@@ -7790,7 +7830,8 @@ const role = ref('guest')  // guest / user / admin
 </blockquote>
 <h3>Step 1：搭一个干净的页面</h3>
 <p>新建项目（或复用 01 章 P1 名片的 Vite 工程），把默认的计数器模板和样式清掉：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npm create vite@latest bulletin-board -- --template vue
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npm create vue@latest
+# 项目名填 bulletin-board，其余问题全部回车选 No（回顾 1.3 的问答流程）
 cd bulletin-board &amp;&amp; npm install &amp;&amp; npm run dev
 </code></pre></div>
 <h3>Step 2：把&rdquo;闲置数据&rdquo;定义在 <code>&lt;script setup&gt;</code> 里</h3>
@@ -7804,6 +7845,9 @@ const activeCategory = ref('全部')
 const loading = ref(true)   // 初始为加载中
 </code></pre></div>
 <h3>Step 3：用 <code>computed</code> 做筛选（回顾 2.8 方案一）</h3>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <code>computed</code> 在 2.8 已提前露过面，第 3 章才正式讲——这里先照着用，体会&rdquo;筛数据不放在模板里&rdquo;。</p>
+</blockquote>
 <p><code>v-for</code> 不要直接遍历 <code>goods</code>，而是遍历一个&rdquo;筛选后的数组&rdquo;，这样切分类时模板不用改：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const filteredGoods = computed(() =&gt;
   activeCategory.value === '全部'
@@ -7823,8 +7867,9 @@ const loading = ref(true)   // 初始为加载中
 </code></pre></div>
 <p>&ldquo;加载中&rdquo;不要一直手动改：在 <code>&lt;script setup&gt;</code> 顶层加一行 <code>setTimeout(() =&gt; (loading.value = false), 1000)</code> 模拟网络请求；选中分类时也可以顺手把 <code>loading</code> 置回 <code>true</code> 再切回来，感受&rdquo;加载态 + 列表态&rdquo;的真实切换。</p>
 <h3>Step 5（进阶锚点）：给大列表加 <code>v-memo</code>（回顾 2.9）</h3>
-<p>把 <code>goods</code> 复制成 500 条后，在 <code>v-for</code> 的 <code>&lt;li&gt;</code> 上加 <code>v-memo="[item.sold]"</code>——只有 <code>sold</code> 变化的行才重新渲染，其余行跳过 diff：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-html">&lt;li v-for=&quot;item in filteredGoods&quot; :key=&quot;item.id&quot; v-memo=&quot;[item.sold]&quot;&gt;
+<p>把 <code>goods</code> 复制成 500 条后，在 <code>v-for</code> 的 <code>&lt;li&gt;</code> 上加 <code>v-memo</code>——依赖数组要<strong>覆盖这个 <code>&lt;li&gt;</code> 模板里实际渲染的所有字段</strong>，只有它们变化才重新渲染，其余行跳过 diff：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-html">&lt;li v-for=&quot;item in filteredGoods&quot; :key=&quot;item.id&quot;
+    v-memo=&quot;[item.title, item.price, item.owner, item.category]&quot;&gt;
 </code></pre></div>
 <hr>
 <details>
@@ -8067,7 +8112,7 @@ setTimeout(() =&gt; {
 
 <h2 id="sec-02-02.12-校园公告板-h2-3">🚀 延伸挑战（1~2 个加分项）</h2>
 <ol>
-<li><strong>&ldquo;只看在售&rdquo;开关</strong>：加一个 <code>v-show</code> 的复选框，勾选后列表只显示 <code>sold === false</code> 的闲置（体会 <code>v-if</code> 与 <code>v-show</code> 的适用差异，回顾 2.5 末尾）。</li>
+<li><strong>&ldquo;只看便宜货&rdquo;开关</strong>：加一个 <code>v-show</code> 的复选框，勾选后列表只显示 <code>price &lt;= 50</code> 的闲置（体会 <code>v-if</code> 与 <code>v-show</code> 的适用差异，回顾 2.5 末尾；筛选逻辑参考 Step 3，再加一层判断就行）。</li>
 <li><strong>按价格排序</strong>：在筛选按钮旁加「价格 ↑ / 价格 ↓」切换，用 <code>computed</code> 里 <code>[...filteredGoods].sort(...)</code> 实现，注意不要直接改原数组。</li>
 </ol>
 <hr>
@@ -8311,8 +8356,8 @@ setTimeout(() =&gt; {
 </tr>
 <tr>
 <td><code>Proxy</code></td>
-<td>JS 原生代理对象，Vue 靠拦截读写实现响应式监听。</td>
-<td>3.1</td>
+<td>JS 原生代理对象，Vue 靠拦截读写实现响应式监听（<code>ref</code> 的基本类型走 RefImpl，对象深层才走 Proxy，见 3.1 与 3.10）。</td>
+<td>3.10</td>
 </tr>
 <tr>
 <td>依赖收集 / 派发更新</td>
@@ -8916,7 +8961,7 @@ const obj = { count: ref(0) }  // 普通对象里包了一个 ref
 </tr>
 <tr>
 <td>需要解构传给子组件</td>
-<td><code>ref</code> + 直接解构，或 <code>reactive</code> + <code>toRefs</code></td>
+<td><code>ref</code>（<strong>传整个 ref，别解构</strong>，解构会断响应式——见 3.1 陷阱 2）；<code>reactive</code> 对象则用 <code>toRefs</code> 再解构</td>
 </tr>
 <tr>
 <td>组合式函数（composable）返回值</td>
@@ -9334,10 +9379,10 @@ const config = shallowReactive({
 │   ├── toRef(reactive对象, '属性名') → 给指定属性绑一个 ref
 │   ├── toRefs(reactive对象) → 把所有属性转成 ref
 │   └── 用途：解构 reactive 不丢响应式
-└── customRef：自定义跟踪逻辑（复习）
-    └── 已在 3.11 讲过，本章不再重复
+└── customRef：自定义跟踪逻辑
+    └── 预告：3.11 会专门讲
 </code></pre></div>
-<p>上节说组合式 API 能按功能把代码收拢，可真到写状态时，<code>ref(0)</code> 这种基础类型很好办，一旦 <code>ref({ user: {...}, list: [...] })</code>，麻烦就来了：改了深层属性到底响不响应？<code>.value</code> 什么时候能省？本节把 ref 包对象、解包规则这些&rdquo;复杂状态&rdquo;细节一次讲透——这些正是新手写崩响应式的重灾区。</p>
+<p><code>ref(0)</code> 这种基础类型很好办，一旦 <code>ref({ user: {...}, list: [...] })</code>，麻烦就来了：改了深层属性到底响不响应？<code>.value</code> 什么时候能省？本节把 ref 包对象、解包规则这些&rdquo;复杂状态&rdquo;细节一次讲透——这些正是新手写崩响应式的重灾区。</p>
 <hr>
 <h2 id="sec-03-03.4-ref进阶：复杂状态-h2-3">🤔 一、ref 包对象：深层响应式的代价</h2>
 <p>前几章已经知道：<code>ref</code> 包对象时，Vue 内部会调用 <code>reactive</code> 处理对象，实现<strong>深层响应式</strong>：</p>
@@ -9366,6 +9411,12 @@ const bigList = shallowRef([
   { id: 2, name: '李四' },
   // ... 还有 9998 条
 ])
+
+// 假设这是刚从服务器拉回来的新数组（示意）
+const newDataFromServer = [
+  { id: 1, name: '赵六' },
+  { id: 2, name: '钱七' }
+]
 
 // ✅ 会触发更新：整个 .value 被换掉了
 bigList.value = newDataFromServer
@@ -9676,7 +9727,8 @@ state.user.name = '王五'  // 页面不变
 <p>有些对象你<strong>永远不希望被 Vue 代理</strong>——比如第三方库的实例（地图、图表、编辑器）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">import { markRaw, reactive } from 'vue'
 
-// 假设这是一个第三方地图实例
+// ⚠️ 伪代码：SomeMapLibrary 是虚构的第三方地图库名，演示思路用；
+// 实际写法类似 new MapboxGL.Map(container) 或 echarts.init(dom)
 const mapInstance = new SomeMapLibrary()
 
 // 标记：这个对象永远不要被 Vue 代理
@@ -9697,7 +9749,7 @@ const state = shallowReactive({
   chart: null
 })
 
-// 初始化图表
+// 初始化图表（伪代码示意：真实 echarts 写法是 echarts.init(dom)，第 12 章实战会正式装包）
 state.chart = markRaw(new ECharts(dom))  // 图表实例永不代理
 </code></pre></div>
 <hr>
@@ -9986,7 +10038,7 @@ const fullName = computed({
   &lt;p&gt;lastName: { lastName }&lt;/p&gt;
 &lt;/template&gt;
 </code></pre></div>
-<p>用户输入 &ldquo;李四&rdquo; → <code>set('李四')</code> → 自动把 <code>firstName</code> 设为 <code>'李'</code>，<code>lastName</code> 设为 <code>'四'</code>。</p>
+<p>用户输入 &ldquo;李 四&rdquo;（注意中间有空格）→ <code>set('李 四')</code> → 按空格拆开，<code>firstName</code> 设为 <code>'李'</code>，<code>lastName</code> 设为 <code>'四'</code>。要是输入不带空格的 &ldquo;李四&rdquo;，<code>split(' ')</code> 只会得到 <code>['李四']</code>——整段塞给 <code>firstName</code>，<code>lastName</code> 兜底成 <code>''</code>。真实项目里中文姓名不含空格，这个例子只是演示 set 的&rdquo;反向拆解&rdquo;思路。</p>
 <blockquote>
 <p>🎬 <strong>小剧场：翻译官的两副面孔</strong></p>
 <p><strong>对外</strong>（模板）：结账吧，报个总价。
@@ -10180,7 +10232,12 @@ function hundredTimes() {
 <p>你循环里改了 100 次，Vue 只渲染一次——因为 100 次修改都在同一个同步代码块里，被合并了。</p>
 <hr>
 <h2 id="sec-03-03.7-响应式触发：为啥改了不立即变-h2-5">🛠 三、为什么 console.log 骗了你</h2>
-<p>回到开头的问题：</p>
+<p>回到开头的问题。为了能用 JS 读到页面元素，我们给模板里的插值挂一个 id：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-html">&lt;template&gt;
+  &lt;p id=&quot;display&quot;&gt;{ count }&lt;/p&gt;
+&lt;/template&gt;
+</code></pre></div>
+<p>然后同步读它：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">count.value = 100
 console.log(document.getElementById('display').textContent)
 // 输出的还是旧值！因为 DOM 还没更新
@@ -10238,7 +10295,7 @@ function flushJobs() {
 <h3>陷阱 1：在同一个函数里&rdquo;改完立刻读 DOM&rdquo;</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">function changeAndRead() {
   count.value = 999
-  const el = document.querySelector('#counter')
+  const el = document.querySelector('#display')   // 就是上面那个 &lt;p id=&quot;display&quot;&gt;
   console.log(el.textContent)  // ❌ 还是旧值
 }
 </code></pre></div>
@@ -10251,7 +10308,8 @@ count.value = 2
 // 实际：页面直接显示 2，中间的 1 被跳过了
 </code></pre></div>
 <h3>陷阱 3：watch 的回调也是异步触发的</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">watch(count, (newVal) =&gt; {
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// watch 第 6 章才正式讲，这里先看个眼熟
+watch(count, (newVal) =&gt; {
   // 这个回调也是异步的——在 DOM 更新前执行
   // 想拿到最新的 DOM？—— 需要 nextTick（下节讲）
 })
@@ -10804,7 +10862,7 @@ state.items = [1, 2, 3, 4]           // ✅（改的是 state 的属性，不是
 ├── shallowRef：第一层才响应式
 │   ├── 原理：跳过深层 reactive 转换
 │   ├── 适用：大数据对象、第三方实例
-│   └── 性能实测：100KB JSON 读写提升 4x+
+│   └── 性能：数据越大，跳过深层代理的收益越明显（实测思路见正文）
 ├── markRaw：标记对象永不代理
 │   ├── 原理：__v_skip 标记
 │   ├── 适用：第三方库实例、DOM 对象、不可变数据
@@ -11168,7 +11226,7 @@ r.value.count = 10  // ❌ 不会触发更新——整个对象都被标记跳�
     ├── 需要副作用同步的（数据持久化、埋点上报）
     └── 需要额外状态管理的（历史记录、脏检测）
 </code></pre></div>
-<p>用 <code>ref</code> 顺手后，你可能嫌它&rdquo;太老实&rdquo;：用户疯狂输入搜索框，每次击键都触发更新，请求快被打爆；想顺手存历史记录，却没地方挂钩子。默认 ref 的&rdquo;一改就触发&rdquo;不够灵活，Vue 留了后门：<code>customRef</code> 让你接管依赖收集和触发时机，实现防抖、异步校验、历史记录等玩法。本节用两个实战例子带你上手。</p>
+<p>用 <code>ref</code> 顺手后，你可能嫌它&rdquo;太老实&rdquo;：用户疯狂输入搜索框，每次击键都触发更新，请求快被打爆；想顺手存历史记录，却没地方挂钩子。默认 ref 的&rdquo;一改就触发&rdquo;不够灵活，Vue 留了后门：<code>customRef</code> 让你接管依赖收集和触发时机，实现防抖、异步校验、历史记录等玩法。本节用三个实战例子带你上手。</p>
 <hr>
 <h2 id="sec-03-03.11-customRef：自定义响应式-h2-3">🤔 一、为什么要学 customRef？</h2>
 <p>前面用 <code>ref()</code> 时，Vue 帮我们搞定了 track 和 trigger——你只管 <code>.value++</code>，剩下的 Vue 全包。</p>
@@ -11282,7 +11340,7 @@ export function debounceRef(value, delay = 500) {
         return value
       },
       set(newVal) {
-        value = newVal     // 先存新值（输入框实时显示）
+        value = newVal     // 先存新值——输入框里你敲的字还在，但视图更新被押后了
         clearTimeout(timer)
         timer = setTimeout(() =&gt; {
           trigger()        // 🔑 延迟后才触发视图更新
@@ -11303,13 +11361,13 @@ export function debounceRef(value, delay = 500) {
 </blockquote>
 <h3>使用示例</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { watch } from 'vue'
 import { debounceRef } from './composables/useDebounceRef'
 
 const keyword = debounceRef('', 500)
 
 // 用 watch 监听 keyword——只有当 trigger() 被调用时才会触发
-// （也就是用户停止输入 500ms 后）
-import { watch } from 'vue'
+// （也就是用户停止输入 500ms 后）。watch 第 6 章正式讲，先照着用
 watch(keyword, (val) =&gt; {
   console.log('发起搜索请求：', val)
   // 在这里调用 API：fetch(`/api/search?q=${val}`)
@@ -11320,34 +11378,33 @@ watch(keyword, (val) =&gt; {
   &lt;input v-model=&quot;keyword&quot; placeholder=&quot;输入搜索关键词...&quot; /&gt;
   &lt;p&gt;当前输入：{ keyword }&lt;/p&gt;
   &lt;!-- 注意：keyword 的显示会延迟 500ms 才更新，
-       如果你希望输入框实时显示，需要用两个 ref：
-       一个 debounceRef 给请求，一个普通 ref 给 v-model --&gt;
+       如果你希望输入框实时显示，见下方改进版 --&gt;
 &lt;/template&gt;
 </code></pre></div>
 <h3>改进版：输入框实时显示 + 搜索防抖</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">export function debounceRef(value, delay = 500) {
-  let timer = null
-  let displayValue = value  // 立即显示的值
+<p>上面版本有个别扭之处：<code>{ keyword }</code> 的显示要等 500ms。想&rdquo;输入框实时、请求防抖&rdquo;，别在一个 ref 里耍花活——比如让 <code>get()</code> 返回另一个&rdquo;实时值&rdquo;，那会让 <code>watch</code> 在<strong>每次击键后</strong>就被触发（get 一读读到的是新值），防抖直接失效。正确姿势是<strong>两个 ref 各司其职</strong>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref, watch } from 'vue'
+import { debounceRef } from './composables/useDebounceRef'
 
-  return customRef((track, trigger) =&gt; {
-    return {
-      get() {
-        track()
-        return displayValue   // 读的时候返回最新值，输入框实时显示
-      },
-      set(newVal) {
-        displayValue = newVal
-        trigger()             // 🔑 立即 trigger！让输入框实时显示
+const inputText = ref('')                 // 实时值：给输入框显示用
+const keyword = debounceRef('', 500)      // 防抖值：给请求用
 
-        clearTimeout(timer)
-        timer = setTimeout(() =&gt; {
-          value = newVal       // 延迟后才真正&quot;确认&quot;这个值
-          trigger()            // 再 trigger 一次，watch 触发请求
-        }, delay)
-      }
-    }
-  })
+function onInput() {
+  keyword.value = inputText.value         // 每次敲键都&quot;喂&quot;给防抖 ref
 }
+
+// 搜索请求只挂防抖值：用户停下来 500ms 后才发
+watch(keyword, (val) =&gt; {
+  console.log('发起搜索请求：', val)
+})
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- 输入框绑实时值，敲字即时显示 --&gt;
+  &lt;input v-model=&quot;inputText&quot; @input=&quot;onInput&quot; placeholder=&quot;输入搜索关键词...&quot; /&gt;
+  &lt;p&gt;当前输入：{ inputText }&lt;/p&gt;
+&lt;/template&gt;
 </code></pre></div>
 <hr>
 <h2 id="sec-03-03.11-customRef：自定义响应式-h2-6">🛠 四、实战 2：自动持久化 ref（localRef）</h2>
@@ -11839,28 +11896,32 @@ function debounceRef(value, delay = 500) {
 }
 
 const keyword = debounceRef('', 500)
-const isSearching = debounceRef(false, 0)  // 这个小 trick：让 isSearching 实时更新
-// 更好的做法是用普通 ref：
+
+// 两个 ref 各司其职（回顾 3.11 改进版）：inputText 管输入框实时显示，keyword 管防抖后的搜索
 import { ref } from 'vue'
+const inputText = ref('')
 const searching = ref(false)
 
-// 监听输入变化模拟搜索
+// 用原生 input 事件实时更新显示值和 searching 状态
+function onInput(e) {
+  inputText.value = e.target.value
+  searching.value = true
+  keyword.value = inputText.value
+}
+
+// 搜索只挂防抖值：用户停下来 500ms 后才&quot;发起&quot;
 watch(keyword, (val) =&gt; {
   if (val) {
     console.log('发起搜索：', val)
     searching.value = false
   }
 })
-
-// 用原生 input 事件实时更新 searching 状态
-function onInput(e) {
-  searching.value = true
-  keyword.value = e.target.value
-}
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;input :value=&quot;keyword&quot; @input=&quot;onInput&quot; placeholder=&quot;搜索...&quot; /&gt;
+  &lt;!-- 输入框绑实时值 inputText，别绑 keyword——绑它回显要延迟 500ms，
+       快速输入期间任何一次重渲染还会把输入框内容打回旧值 --&gt;
+  &lt;input v-model=&quot;inputText&quot; @input=&quot;onInput&quot; placeholder=&quot;搜索...&quot; /&gt;
   &lt;span v-if=&quot;searching&quot;&gt;正在搜索...&lt;/span&gt;
 &lt;/template&gt;
 </code></pre></div>
@@ -11986,7 +12047,7 @@ const balance = computed(() =&gt; totalIncome.value - totalExpense.value)
 <details>
 <summary>🔍 卡住了点这里：本节引用的三个"前人章节"在哪</summary>
 
-- **2.8 方案一（computed 过滤）**：`filter` + `reduce` 求和的标准写法在第 2 章 2.8 节；忘了 `reduce` 第二个参数（初始值）干什么用的，回去扫一眼那节示例。
+- **2.8 方案一（computed 过滤）**：`filter` 的写法在第 2 章 2.8 节；`reduce` 本书到这里还没正式展开——一句话：`reduce((累加值, 当前项) => 新累加值, 初始值)` 把数组"滚"成一个值，`reduce((s, r) => s + r.amount, 0)` 就是从 0 开始把每笔金额累加上去。忘了 `filter` 怎么用回 2.8，`reduce` 先照抄即可。
 - **3.3 更新数组的姿势**：`push` / `splice` / 按下标赋值**都能触发更新**（Vue 3 的 Proxy 优势）。真正要小心的是 `filter` / `map` 这类**返回新数组、不改原数组**的方法——返回值必须赋回去，原因见 3.3。
 - **3.9 不可变原则**：为什么"整体换一个新数组"在 `ref` 下生效、在 `reactive` 下却会断链？这条铁律 3.9 讲得最透。
 
@@ -12228,7 +12289,7 @@ function formatMoney(n) {
 
 | 验证动作 | 观察到什么 | 对应小节 |
 |---|---|---|
-| 点"添加"但不填金额，直接提交 | 列表没变化（`addRecord` 的 `if` 拦住了） | 3.4 条件 |
+| 点"添加"但不填金额，直接提交 | 列表没变化（`addRecord` 的 `if` 拦住了） | JS 基础 if 判断（1.1） |
 | 删掉一笔"支出"流水 | 三张卡片**同时**跟着变，一个都没手动改 | 3.6 computed |
 | 把 `form.item` 改成 `form.name` | 控制台报 `form.name is not defined` | 3.3 读取路径 |
 | 在 `removeRecord` 里换成 `records.value = records.value.filter(...)` | 结果相同——两种更新姿势都对 | 3.3 / 3.9 |
@@ -57829,8 +57890,8 @@ Element Plus 从 2.6 起把 `label` 当值的写法标记为 deprecated，改用
 </tr>
 <tr>
 <td><code>v-model</code></td>
-<td>双向绑定。组件上的用法见 <a href="#sec-05-05.7-v-model双向绑定">5.7</a></td>
-<td><a href="#sec-02-02.10-模板进阶前瞻">2.10</a></td>
+<td>双向绑定（2.5 首用 <code>.number</code> 修饰符；组件上的用法见 <a href="#sec-05-05.7-v-model双向绑定">5.7</a>，表单与修饰符见第 10 章）</td>
+<td><a href="#sec-02-02.5-条件渲染v-if">2.5</a></td>
 </tr>
 <tr>
 <td><code>v-text</code></td>
