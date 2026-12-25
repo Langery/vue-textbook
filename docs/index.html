@@ -13330,7 +13330,7 @@ count.value++
 </details>
 
 <blockquote>
-<p>🧊 <strong>冷知识</strong>：Vue 官方脚手架 create-vue 默认生成的就是&rdquo;按功能 + 按层级&rdquo;的混合模式：<code>src/components</code> 放共享组件，页面组件就近放在 <code>views/</code> 下。所谓&rdquo;最佳实践&rdquo;其实是社区踩坑踩出来的共识，不是 Vue 的强制规定。</p>
+<p>🧊 <strong>冷知识</strong>：Vue 官方脚手架 create-vue 在<strong>勾选「Add Vue Router?」时</strong>才会额外生成 <code>src/views/</code>（放页面级组件），<code>src/components/</code> 则默认就有；不勾路由（如 1.3 那样选 No）时只有 <code>components/</code>，页面组件直接放 <code>src/</code>。所谓&rdquo;最佳实践&rdquo;其实是社区踩坑踩出来的共识，不是 Vue 的强制规定。</p>
 </blockquote>
 <hr>
 <h2 id="sec-04-04.2-组件文件怎么组织-h2-7">💡 五、单文件组件（.vue）内部结构顺序</h2>
@@ -13395,8 +13395,8 @@ defineOptions({ name: 'StudentScoreChart' })
 <li><strong>三种主流方式</strong>：按类型 Flat（简单）、按功能 Feature（业务清晰）、按层级 Atomic（组件库友好）</li>
 <li><strong>推荐混合模式</strong>：页面组件就近放 + 通用组件进 <code>components/</code> + 按功能模块分区</li>
 <li><strong>命名约定</strong>：多单词、PascalCase；文件与组件名一致，一眼知道&rdquo;这是什么、属于哪&rdquo;</li>
-<li><strong>内部结构顺序</strong>：<code>&lt;template&gt;</code> → <code>&lt;script setup&gt;</code> → <code>&lt;style scoped&gt;</code>，自上而下读</li>
-<li><strong>两条红线</strong>：只在一个页面用的组件别扔全局 <code>components/</code>；<code>components/</code> 嵌套别超过 3 层</li>
+<li><strong>内部结构顺序</strong>：<code>&lt;script setup&gt;</code> → <code>&lt;template&gt;</code> → <code>&lt;style scoped&gt;</code>（见本节第五节，自上而下读）</li>
+<li><strong>两条红线</strong>：只在一个页面用的组件别扔全局 <code>components/</code>；<code>components/</code> 嵌套别超过 2 层</li>
 </ul>
 <hr>
 <h2 id="sec-04-04.2-组件文件怎么组织-h2-10">📝 即时练习</h2>
@@ -13596,7 +13596,7 @@ defineOptions({ name: 'StudentScoreChart' })
 </tr>
 <tr>
 <td><strong>Router</strong></td>
-<td>当前路由信息（第 9 章）</td>
+<td>当前路由信息（第 8 章）</td>
 </tr>
 </tbody>
 </table></div>
@@ -13606,12 +13606,12 @@ defineOptions({ name: 'StudentScoreChart' })
 <li>F12 打开 DevTools → 切换到 <strong>Vue</strong> 标签</li>
 <li>点击 <strong>Components</strong> 面板</li>
 <li>你会看到一棵真实的组件树：
-   - 点击 <code>&lt;App&gt;</code> → 看到它的 Props（如果有的话）
-   - 点击 <code>&lt;HelloWorld&gt;</code> → 看到 <code>msg</code> 属性
+   - 点击 <code>&lt;App&gt;</code> → 看到它自己的响应式数据和计算属性（App 一般没有 Props）
+   - 点开一个<strong>带 Props 的子组件</strong>（比如 4.8 之后你写的卡片组件，或 1.7 名片站里的 <code>ProfileCard</code>）→ 看到它接收的 Props
    - <strong>直接修改</strong> Props 的值 → 页面实时更新！</li>
 </ol>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：DevTools 的 Components 面板支持<strong>直接编辑数据</strong>——点一下 <code>msg</code> 的值，改成别的，页面上文字马上变。这是调试 Vue 最快的途径之一，一定要学会。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：DevTools 的 Components 面板支持<strong>直接编辑数据</strong>——点一下 prop 的值改成别的，页面上马上变。注意这<strong>只是调试手段</strong>（刷新页面就恢复源码里的值），不等于可以在组件代码里直接改 prop——那会违反单向数据流（4.6 会讲）。用荧光笔在屏幕上改字帮自己理解，和拿笔改剧本是两回事。</p>
 </blockquote>
 <hr>
 <h2 id="sec-04-04.3-组件树：看清全局-h2-6">🛠 四、完整案例：画出电商首页的组件树</h2>
@@ -13716,7 +13716,7 @@ defineOptions({ name: 'StudentScoreChart' })
 ├── → Props: { cartCount }          → AppHeader
 │   └── → Props: { count: cartCount } → CartBadge
 │
-├── → Props: { products }           → FlashSale
+├── → Props: { flashProducts }     → FlashSale
 │   │   ← emit: add-to-cart(product)
 │   ├── → Props: { endTime }         → Countdown
 │   └── → Props: { product }         → ProductCard
@@ -13797,10 +13797,10 @@ defineOptions({ name: 'StudentScoreChart' })
 <p><strong>练习 1（画组件树）</strong>：
 打开一个你熟悉的网站（比如 B 站首页），在纸上画出它的组件树。标注每个组件的名称和层级（3-4 层即可）。</p>
 <p><strong>练习 2（动手）</strong>：
-在你的 <code>my-vue-app</code> 项目中，用 Vue DevTools 查看组件树。至少做到：
-- 找到 <code>&lt;App&gt;</code> 的 Props
-- 展开 <code>&lt;HelloWorld&gt;</code> 查看 <code>msg</code> 的值
-- 直接在 DevTools 里修改 <code>msg</code> 的值，观察页面变化</p>
+在你的 <code>my-vue-app</code> 项目（或 1.7 的名片站）中，用 Vue DevTools 查看组件树。至少做到：
+- 找到 <code>&lt;App&gt;</code> 及其子组件，看清层级关系
+- 找到带 Props 的子组件（如名片站的 <code>&lt;ProfileCard&gt;</code>，看它的 <code>nickname</code>）；如果当前项目还没有带 Props 的组件，等 4.8 写完卡片组件再回来补这一步
+- 在 DevTools 里临时改一次 prop 值，观察页面变化（仅调试，不改源码）</p>
 <p><strong>练习 3（设计）</strong>：
 为&rdquo;学生管理系统&rdquo;画出组件树，至少包含：登录页、仪表盘页（导航+侧边栏+主内容区）、学生列表页（搜索+表格+分页+弹窗）。标注数据流。</p>
 <hr>
@@ -14096,7 +14096,7 @@ const emit = defineEmits(['update'])
 </table></div>
 <blockquote class="quote-chat">
 <p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<strong>Vue 3.5</strong> 引入了 <code>useTemplateRef()</code> 来更语义化地获取模板引用（DOM 元素或组件实例）。传统写法 <code>const inputRef = ref(null)</code> 然后在模板里 <code>ref="inputRef"</code> 仍然完全能用；<code>useTemplateRef('inputRef')</code> 的好处是类型推导更精准、名字不必在 script 和 template 里各写一遍。本书 5.5 节会给出 <code>useTemplateRef()</code> 的写法，模板引用的完整用法在 6.3 节，这里你先知道有这么个新 API 就行。</p>
-<p>⚠️ <strong>版本提醒</strong>：<code>useTemplateRef</code>（3.5+）、响应式 Props 解构（3.5+）、<code>defineModel</code>（3.4+）都要求 <strong>Vue ≥ 3.5</strong>。用 <code>npm list vue</code> 确认一下版本，如果低于 3.5，这些写法会报错。</p>
+<p>⚠️ <strong>版本提醒</strong>：<code>useTemplateRef</code>（3.5+）、响应式 Props 解构（3.5+）、<code>defineModel</code>（3.4 引入但实验性，稳定版要求 <strong>3.5+</strong>，本书 5.7 按 ≥3.5 讲）都要求 <strong>Vue ≥ 3.5</strong>。用 <code>npm list vue</code> 确认一下版本，如果低于 3.5，这些写法会报错或行为不一致。</p>
 </blockquote>
 <hr>
 <h2 id="sec-04-04.4-选项式vs组合式API-h2-6">💡 四、该用哪个？</h2>
@@ -14348,7 +14348,10 @@ const color = 'red'
 <h3>正例：通过 Props 开放的组件</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- ✅ Badge.vue：开放扩展的组件 --&gt;
 &lt;script setup&gt;
-// 通过 defineProps 声明组件能接收的参数
+// 通过 defineProps 声明组件能接收的参数（编译器宏，无需 import）
+// 对象语法：每个 prop 写成 { type, required, default, validator } 的配置对象，
+// 其中 validator 是运行时校验函数，返回 false 时控制台给出警告（生产环境不拦截）。
+// 5.1 会把 defineProps 完整展开，这里先照着用
 const props = defineProps({
   text: {
     type: String,
@@ -14763,6 +14766,9 @@ store.addToCart(item)   // 明明用 emit 就够
 &lt;button @click=&quot;$emit('add-to-cart', item)&quot;&gt;
 </code></pre></div>
 <p>事件名建议用&rdquo;动词 + 宾语&rdquo;的格式，让别人一眼看出这个事件是干什么的。</p>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：上面在模板里写 <code>$emit(...)</code>，和其他例子里 <code>&lt;script setup&gt;</code> 的 <code>defineEmits(...)</code> 是同一套事件机制——<code>$emit</code> 是模板内置变量（选项式 API 也能直接用），<code>defineEmits</code> 是 <code>&lt;script setup&gt;</code> 里用来<strong>声明</strong>事件的编译器宏。在本章你照着写即可，5.5 会把两者完整对照。</p>
+</blockquote>
 <h3>陷阱 3：props 传了对象，子组件改了却没告诉父组件</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ 耦合陷阱：子组件直接改 prop 里的对象
 // 父组件：&lt;OrderList :order=&quot;order&quot; /&gt;
@@ -15037,7 +15043,7 @@ function addRemark(text) {
 <td>❌</td>
 <td>❌</td>
 <td>✅</td>
-<td><strong>不拆</strong>（在父组件里改就行）</td>
+<td><strong>考虑拆</strong>（只命中&rdquo;独立变化&rdquo;，可先在父组件里留着，变化频繁时再抽）</td>
 </tr>
 <tr>
 <td>❌</td>
@@ -15166,7 +15172,7 @@ function addRemark(text) {
 <h2 id="sec-04-04.7-组件拆多细合适-h2-9">🧠 本节小结</h2>
 <ul>
 <li><strong>两个极端都要躲</strong>：拆得过粗 = 神组件；拆得过细 = 组件地狱（Props 层层传、改名都要动十个文件）</li>
-<li><strong>拆前问三句</strong>：会复用吗？逻辑够独立吗？会独立变化吗？三问都 &ldquo;是&rdquo; 才值得拆</li>
+<li><strong>拆前问三句</strong>：会复用吗？逻辑够独立吗？会独立变化吗？命中 1 条考虑拆，命中 2 条建议拆，3 条全中必须拆，全不中别拆</li>
 <li><strong>三层粒度模型</strong>：原子级（Button/Input）→ 区块级（CourseCard）→ 页面级（OrderPage），各有分工</li>
 <li><strong>推荐&rdquo;先写再拆&rdquo;</strong>：先写成能跑的大组件，出现重复或变化点再抽，别第一版就过度设计</li>
 <li><strong>改代码前看结构</strong>：Props 传参超过 3 层、页面组件堆了太多逻辑，都是&rdquo;该拆了&rdquo;的信号</li>
@@ -15234,7 +15240,7 @@ Props 像传纸条：只能写&rdquo;文字、数字&rdquo;这些轻量信息；
 </blockquote>
 <hr>
 <h2 id="sec-04-04.8-组件组合：slot基础-h2-3">🤔 一、slot 是什么？</h2>
-<p>上一节我们讲了<strong>开闭原则</strong>——组件通过 Props 暴露&rdquo;可变数据&rdquo;。</p>
+<p>4.5 节讲的<strong>开闭原则</strong>说：组件通过 Props 暴露&rdquo;可变数据&rdquo;。</p>
 <p>但有一种情况 Props 搞不定：<strong>&ldquo;组件内部的某一块 HTML 结构，每个使用场景都不一样&rdquo;</strong>。</p>
 <h3>场景：一个弹窗组件</h3>
 <p>假设你要做一个弹窗组件 <code>Modal</code>：</p>
@@ -15748,7 +15754,7 @@ const childMsg = '我是子组件的数据'
 <hr>
 <h2 id="sec-04-04.9-组件组合：slot进阶：作用域插槽与Teleport-h2-6">🚀 四、进阶：Teleport —— 把 slot 内容送到 DOM 任意位置</h2>
 <p>上面我们写的 Modal 组件用 <code>position: fixed</code> + <code>z-index: 1000</code> 来实现弹窗。这在大多数情况下没问题，但有一种场景会翻车：</p>
-<p><strong>弹窗所在的父组件设置了 <code>overflow: hidden</code> 或 <code>transform</code></strong>——这时 <code>position: fixed</code> 会<strong>失效</strong>，弹窗被父容器&rdquo;关住&rdquo;，无法覆盖整个页面。弹窗、下拉菜单、Tooltip 等<strong>需要&rdquo;跳出&rdquo;组件层级限制</strong>的 UI，都会遇到这个问题。</p>
+<p><strong>弹窗所在的父组件设置了 <code>transform</code> / <code>filter</code> / <code>perspective</code> / <code>contain: paint</code> 等属性</strong>——这些属性会给后代创建新的&rdquo;包含块&rdquo;，让 <code>position: fixed</code> 不再相对整个视口，而被父容器&rdquo;关住&rdquo;，无法覆盖整个页面。常见误区是把它归咎于 <code>overflow: hidden</code>：单纯 <code>overflow: hidden</code> 并不会裁切 <code>position: fixed</code> 的元素，但项目里它常和 <code>transform</code> 一起出现，于是看起来像是 overflow 的锅。弹窗、下拉菜单、Tooltip 等<strong>需要&rdquo;跳出&rdquo;组件层级限制</strong>的 UI，都会遇到这个问题。</p>
 <p><strong>Teleport 就是解决这个问题的内置组件</strong>：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- AppModal.vue —— 用 Teleport 改造 --&gt;
 &lt;template&gt;
@@ -15808,7 +15814,7 @@ const childMsg = '我是子组件的数据'
 &lt;/body&gt;
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：Teleport 是 Vue 3 的内置组件，和 <code>&lt;KeepAlive&gt;</code> 一样不需要 import。它的 <code>to</code> 属性接受 CSS 选择器——<code>"body"</code>、<code>"#app"</code>、<code>".some-class"</code> 都行。在实际项目中，弹窗和下拉菜单几乎<strong>必须</strong>用 Teleport，否则迟早遇到样式问题。本节已经系统讲解了它的用法，现在你先记住&rdquo;弹窗 = Teleport&rdquo;这个口诀就行。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：Teleport 是 Vue 3 的内置组件（另一个内置组件 <code>&lt;KeepAlive&gt;</code> 在 4.11 会讲），都不需要 import。它的 <code>to</code> 属性接受 CSS 选择器——<code>"body"</code>、<code>"#app"</code>、<code>".some-class"</code> 都行。在实际项目中，弹窗和下拉菜单几乎<strong>必须</strong>用 Teleport，否则迟早遇到样式问题。本节已经系统讲解了它的用法，现在你先记住&rdquo;弹窗 = Teleport&rdquo;这个口诀就行。</p>
 <p>🧊 <strong>冷知识</strong>：Teleport 最初是 React Portals 引入的概念（名字叫 Portal），Vue 3 改名叫 Teleport。它的 <code>to</code> 还能传 DOM 元素本身（不只是选择器字符串）——从组件里拿 <code>document.querySelector</code> 的结果直接传也行，只是大多数场景写字符串就够。</p>
 </blockquote>
 <details><summary>🔍 想深究再看：作用域 slot 解构时拿不到变量怎么办？</summary>
@@ -16218,7 +16224,7 @@ onDeactivated(() =&gt; {
 </ul>
 <h3>基础用法</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, h } from 'vue'
 
 // 定义一个异步组件：只在真正需要渲染时才去网络加载
 const HeavyChart = defineAsyncComponent(() =&gt;
@@ -16228,10 +16234,11 @@ const HeavyChart = defineAsyncComponent(() =&gt;
 // 也可以配置加载状态
 const HeavyEditor = defineAsyncComponent({
   loader: () =&gt; import('./HeavyEditor.vue'),
-  // 加载中显示的组件（可选）
-  loadingComponent: { template: '&lt;div class=&quot;skeleton&quot;&gt;加载中，请稍候...&lt;/div&gt;' },
-  // 加载失败显示的组件（可选）
-  errorComponent: { template: '&lt;div class=&quot;error&quot;&gt;加载失败，请重试&lt;/div&gt;' },
+  // 加载中/失败显示的组件（可选）
+  // 注意：Vite 默认产物不含运行时模板编译器（见本节末尾说明），
+  // 所以这里用 h() 渲染函数，别写 template 字符串
+  loadingComponent: { render: () =&gt; h('div', { class: 'skeleton' }, '加载中，请稍候...') },
+  errorComponent: { render: () =&gt; h('div', { class: 'error' }, '加载失败，请重试') },
   // 展示 loadingComponent 前的延迟（ms），避免闪烁
   delay: 200,
   // 超时时间（ms），超时后显示 errorComponent
@@ -16309,7 +16316,7 @@ const currentView = ref('dashboard')
 4. 再切换 Tab → 另一个异步组件加载 → 再次显示 #fallback...
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>defineAsyncComponent</code> 和 <code>&lt;Suspense&gt;</code> 是 Vue 3 异步加载的&rdquo;黄金搭档&rdquo;。前者负责&rdquo;按需加载&rdquo;，后者负责&rdquo;优雅地展示加载过程&rdquo;。在实际项目中，路由懒加载（第 8 章，见 8.2 节）就是基于 <code>defineAsyncComponent</code> 实现的。现在你只需要记住这个组合的存在，后面会反复用到。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>defineAsyncComponent</code> 和 <code>&lt;Suspense&gt;</code> 是 Vue 3 异步加载的&rdquo;黄金搭档&rdquo;。前者负责&rdquo;按需加载&rdquo;，后者负责&rdquo;优雅地展示加载过程&rdquo;。在实际项目中，路由懒加载（第 8 章 8.2 节）也用同样的动态 <code>import()</code> 思路按需加载页面组件。现在你只需要记住这个组合的存在，后面会反复用到。</p>
 </blockquote>
 <h3>Suspense 与 KeepAlive 的搭配</h3>
 <p>两者可以一起使用，Vue 官方推荐的顺序是 <strong><code>&lt;KeepAlive&gt;</code> 包 <code>&lt;Suspense&gt;</code></strong>：</p>
@@ -16659,8 +16666,8 @@ function search() {
 &lt;MyInput v-model=&quot;name&quot; /&gt;  ≡  :modelValue=&quot;name&quot; + @update:modelValue=&quot;name = $event&quot;
 </code></pre></div>
 <blockquote class="quote-note">
-<p><span class="q-avatar">📌</span> <strong>完整写法在第 5 章</strong>：包括子组件怎么声明 <code>modelValue</code> / 怎么 <code>emit</code>、多个 <code>v-model</code> 的带参写法（<code>v-model:title</code>）、以及 Vue 3.4+ 新增的 <code>defineModel</code> 写法——<strong>都在 05.7 讲</strong>。</p>
-<p>本节只关心&rdquo;<strong>什么时候该用受控</strong>&ldquo;这个判断问题，语法细节留到第 5 章。</p>
+<p><span class="q-avatar">📌</span> <strong>子组件怎么写在第 5 章</strong>：上面这个公式只是把父组件的 <code>v-model</code> 语法糖展开来看；至于<strong>子组件</strong>怎么声明 <code>modelValue</code> / 怎么 <code>emit</code>、多个 <code>v-model</code> 的带参写法（<code>v-model:title</code>）、以及 Vue 3.5 稳定的 <code>defineModel</code> 写法——<strong>都在 05.7 讲</strong>。</p>
+<p>本节只关心&rdquo;<strong>什么时候该用受控</strong>&ldquo;这个判断问题，子组件的实现细节留到第 5 章。</p>
 </blockquote>
 <hr>
 <h2 id="sec-04-04.12-受控vs非受控-h2-5">💡 三、怎么选：受控还是非受控？</h2>
@@ -16752,7 +16759,8 @@ function search() {
 import { ref, watch } from 'vue'
 const props = defineProps({ modelValue: String })
 
-// ❌ 别这么做！
+// ❌ 别这么做！（watch 第 6 章才正式讲，这里先看个眼熟：它的作用是
+// 每当父组件传来的 modelValue 变化时，把新值同步回本地 localValue）
 const localValue = ref(props.modelValue)
 watch(() =&gt; props.modelValue, (val) =&gt; { localValue.value = val })
 &lt;/script&gt;
@@ -16795,7 +16803,7 @@ Vue 3 支持 `v-model:title="t"`、`v-model:content="c"` 这种带参数写法�
 - 一个全局的&rdquo;主题切换&rdquo;开关
 - 一个评论区输入框（需要在提交前做内容校验）
 - 一个音乐播放器组件</p>
-<p><strong>练习 2（动手）</strong>：把 4.6 节的 AppModal 改成受控模式（<code>visible</code> 通过 v-model 控制），确保父组件可以控制弹窗打开/关闭。</p>
+<p><strong>练习 2（动手）</strong>：把 4.9 节的 AppModal 改成受控模式（<code>visible</code> 通过 v-model 控制），确保父组件可以控制弹窗打开/关闭。</p>
 <p><strong>练习 3（进阶）</strong>：实现一个 <code>&lt;BaseInput&gt;</code> 组件，支持 v-model 绑定值、Props：placeholder / type / disabled。</p>
 <hr>
 <h2 id="sec-04-04.12-受控vs非受控-h2-9">📚 拓展阅读</h2>
@@ -16936,7 +16944,7 @@ Vue 3 支持 `v-model:title="t"`、`v-model:content="c"` 这种带参数写法�
    - <code>#default</code>：弹窗主体内容
    - <code>#footer</code>：底部按钮区（默认显示&rdquo;取消&rdquo;和&rdquo;确定&rdquo;两个按钮）</li>
 <li><strong>点击遮罩层关闭</strong>：点击弹窗外的遮罩层时关闭弹窗</li>
-<li><strong>ESC 关闭</strong>：按下 ESC 键时关闭弹窗（提示：用 <code>onMounted</code> 监听 <code>keydown</code> 事件）</li>
+<li><strong>ESC 关闭</strong>：按下 ESC 键时关闭弹窗（提示：用 <code>onMounted</code> 监听 <code>keydown</code> 事件；<code>onMounted</code> / <code>onUnmounted</code> 生命周期钩子第 6 章才正式讲，这里先照着提示用，记得在 <code>onUnmounted</code> 里移除监听，也可直接跳到 6.3 预习）</li>
 <li>写出 <strong>完整组件代码</strong>，包括 <code>&lt;style scoped&gt;</code></li>
 </ol>
 <p><strong>评分标准</strong>：
@@ -17052,6 +17060,26 @@ function selectTab(id) {
 <li><code>onMounted(() =&gt; window.addEventListener('keydown', handleEsc))</code> + <code>onUnmounted</code> 清理</li>
 <li>三个具名 slot：<code>#header</code>、默认、<code>#footer</code></li>
 </ul>
+<p><strong>父组件怎么用（两题都补上，避免&rdquo;只有子组件跑不起来&rdquo;）</strong>：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref } from 'vue'
+import TabContainer from './TabContainer.vue'
+
+const activeTab = ref('intro')
+const tabs = [
+  { id: 'intro', label: '简介' },
+  { id: 'detail', label: '详情' }
+]
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;TabContainer v-model=&quot;activeTab&quot; :tabs=&quot;tabs&quot;&gt;
+    &lt;p v-if=&quot;activeTab === 'intro'&quot;&gt;这是简介页&lt;/p&gt;
+    &lt;p v-else&gt;这是详情页&lt;/p&gt;
+  &lt;/TabContainer&gt;
+&lt;/template&gt;
+</code></pre></div>
+<p>弹窗同理：父组件用 <code>const visible = ref(false)</code>，模板里 <code>&lt;AppModal v-model:visible="visible" title="确认删除"&gt;...&lt;/AppModal&gt;</code>，点按钮时 <code>visible.value = true</code> 即可打开。</p>
 <hr>
 <blockquote class="quote-chat">
 <p><span class="q-avatar">💬</span> <strong>老师备注</strong>：本章是上篇最重要的&rdquo;思维转型&rdquo;章节。选择题检验概念理解，实操题检验动手能力。<strong>强烈建议两道实操题都亲自写一遍</strong>，它们是后续章节的基础。</p>
@@ -17096,7 +17124,7 @@ function selectTab(id) {
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 4.4 / 4.5 / 4.8 / 4.9 / 4.12 对应小节。</p>
 </blockquote>
 <h3>Step 1：想清楚组件树（回顾 4.3 / 4.7）</h3>
-<p>展示页是根组件，往下挂三个&rdquo;叶子组件&rdquo;：<code>GoodsCard</code>、<code>StatusBadge</code>、<code>AppModal</code>。先在纸上画出层级，再动手建目录——推荐一个组件一个目录（<code>.vue</code> + 未来可扩展的配套文件），这就是组件文件组织的最小示范。</p>
+<p>展示页是根组件，往下挂三个&rdquo;叶子组件&rdquo;：<code>GoodsCard</code>、<code>StatusBadge</code>、<code>AppModal</code>。先在纸上画出层级，再动手建文件——本实战采用扁平结构，三个组件平铺在 <code>src/components/</code> 下（和 1.3 建出的工程一致）；组件多了再按 4.2 升级成&rdquo;一个组件一个目录&rdquo;。</p>
 <h3>Step 2：写 <code>GoodsCard</code>——props 声明 + slot 拼装（回顾 4.5 / 4.8）</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
 defineProps({
@@ -17122,7 +17150,7 @@ defineProps({
 <div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-html">&lt;span class=&quot;badge&quot; :class=&quot;`badge--${type}`&quot;&gt;{ text }&lt;/span&gt;
 </code></pre></div>
 <h3>Step 4：写 <code>AppModal</code>——Teleport + 具名插槽 + 受控（回顾 4.9 / 4.12）</h3>
-<p><code>visible</code> 由父组件传入（props），父组件改它，弹窗开合。内容区分成三个插槽：<code>#header</code>、默认、<code>#footer</code>。外层用 <code>&lt;Teleport to="body"&gt;</code> 把弹窗移出当前层级，避免被父容器 <code>overflow</code> / <code>z-index</code> 挡住：</p>
+<p><code>visible</code> 由父组件传入（props），父组件改它，弹窗开合。内容区分成三个插槽：<code>#header</code>、默认、<code>#footer</code>。外层用 <code>&lt;Teleport to="body"&gt;</code> 把弹窗移出当前层级，避免被父容器的 <code>transform</code> / <code>filter</code> 等创建新包含块的样式限制住（详见 4.9）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">html</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-html">&lt;Teleport to=&quot;body&quot;&gt;
   &lt;div v-if=&quot;visible&quot; class=&quot;modal-mask&quot; @click.self=&quot;$emit('update:visible', false)&quot;&gt;
     &lt;div class=&quot;modal&quot;&gt;
@@ -17393,7 +17421,7 @@ function confirmAndClose() {
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;!-- Teleport：把弹窗移到 body 下，避开父容器的 overflow / z-index 干扰 --&gt;
+  &lt;!-- Teleport：把弹窗移到 body 下，避开父容器 transform/filter 造成的 fixed 定位受限（见 4.9） --&gt;
   &lt;Teleport to=&quot;body&quot;&gt;
     &lt;div v-if=&quot;visible&quot; class=&quot;modal-mask&quot; @click.self=&quot;close&quot;&gt;
       &lt;div class=&quot;modal&quot;&gt;
@@ -17696,11 +17724,11 @@ function onConfirm() {
 
 | 验证动作 | 观察到什么 | 对应小节 |
 |---|---|---|
-| 把 `v-for` 里的 `:key="item.id"` 改成 `:key="index"`，再切换状态筛选 | 卡片内容和状态徽章"串位"——key 错了，Vue 以为还是原来那张卡 | 4.7 组件粒度 / 2.7 key |
+| 把 `v-for` 里的 `:key="item.id"` 改成 `:key="index"`，再调整 `goods` 数组顺序（把最后一条挪到最前） | 卡片内容和状态徽章"串位"——key 错了，Vue 按位置就地复用，以为还是原来那张卡 | 4.7 组件粒度 / 2.7 key |
 | 把三张卡片的 `:title="item.title"` 去掉冒号（写成 `title="固定文案"`） | 三张卡标题全一样且**不随数据变**——不加冒号传的是字符串字面量，不是表达式 | 4.5 Props |
-| 在 `GoodsCard.vue` 里删掉 `<slot />` 那一行 | 三张卡的描述和"聊聊"按钮全部消失——slot 才是父组件往里塞内容的唯一入口 | 4.8 默认插槽 |
+| 在 `GoodsCard.vue` 里删掉默认 `<slot>卖家很懒，什么都没写。</slot>` 那一段 | 父组件塞进默认插槽的卡片描述消失，但 `<slot name="footer" />` 里的"收藏 / 聊聊"按钮照常显示——默认插槽与具名插槽互不干扰 | 4.8 默认插槽 |
 | 点弹窗右上角 ✕ / 点遮罩空白处 | 弹窗关了，但 `showModal` 在 App.vue 里——**弹窗自己不存状态**，只是 emit 通知父组件 | 4.12 受控组件 |
-| 把 `AppModal.vue` 里的 `<Teleport to="body">` 和 `</Teleport>` 删掉 | 弹窗仍然能用，但会被 `.panel` 的圆角/层级困住——这就是 Teleport 存在的理由 | 4.9 Teleport |
+| 把 `AppModal.vue` 里的 `<Teleport to="body">` 和 `</Teleport>` 删掉 | 本演示里 `.page` 没有 `transform` 等限制，弹窗功能照常，但它不再脱离组件树；一旦把弹窗放进带 `transform` 的容器就会被困住——这就是 Teleport 存在的理由 | 4.9 Teleport |
 | 点「只看徽章」这个 tab | 同一块区域渲染的组件整个换了，模板里**一个 `v-if` 分支都没加** | 4.10 动态组件 |
 
 <details>
@@ -17736,9 +17764,9 @@ function onConfirm() {
 <blockquote>
 <p>🧊 <strong>冷知识</strong>：真实项目里&rdquo;组件库&rdquo;往往不止一种粒度——<code>基础组件</code>（按钮/输入框）、<code>业务组件</code>（商品卡片/状态徽章）、<code>页面组件</code>（整页）。你现在做的小组件库属于&rdquo;业务组件&rdquo;层，它依赖更底层的基础组件，也被更上层的页面引用。分层的意义就是：每层只操心自己那一亩三分地。</p>
 </blockquote>
-<details><summary>🔍 想深究再看：组件库目录结构为什么推荐"一个组件一个目录"？</summary>
+<details><summary>🔍 想深究再看：什么时候该从"平铺"升级成"一个组件一个目录"？</summary>
 
-`GoodsCard/`、`AppModal/`、`StatusBadge/` 每个组件独立成目录，好处有三个：一是组件主体 `.vue` 和它的配套文件（测试、文档、样式、类型声明）放一起，好找；二是将来要做"按需打包"（tree-shaking）时，目录就是天然边界；三是多人协作时各目录互不打架。早期为了省事全堆在 `components/` 平铺，组件一多就乱——这也是大项目里常见的重构场景。
+本实战是平铺的 `src/components/GoodsCard.vue`、`AppModal.vue`、`StatusBadge.vue`，三个文件一眼看全，够用。等组件变多、每个组件开始配上测试、文档、样式、类型声明时，再升级成 `GoodsCard/`、`AppModal/`、`StatusBadge/` 各自独立目录：好处是主体 `.vue` 和配套文件放一起好找、按需打包时目录是天然边界、多人协作互不打架。这正是 4.2 讲的"先扁平、后按功能分区"的演进路径。
 
 </details>
 
@@ -18129,6 +18157,12 @@ const props = defineProps(['name', 'role'])
 <blockquote class="quote-chat">
 <p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>defineProps</code> 是<strong>编译宏</strong>——不需要 <code>import</code>，Vue 编译器会自动处理。你直接写就行。</p>
 </blockquote>
+<p><strong>另一种写法是对象语法</strong>——除了声明名字，还能顺手约束类型、必填和默认值（4.5 的 <code>Badge.vue</code> 已露过面，5.3 会展开讲校验细节）：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const props = defineProps({
+  name: { type: String, required: true },
+  role: { type: String, default: '访客' }
+})
+</code></pre></div>
 <p>在 <code>&lt;template&gt;</code> 里，props 可以直接用变量名访问，不需要写 <code>props.</code>：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;template&gt;
   &lt;div class=&quot;card&quot;&gt;
@@ -18142,14 +18176,17 @@ const props = defineProps(['name', 'role'])
 <p>父组件在子组件标签上像写 HTML 属性一样传值：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- App.vue --&gt;
 &lt;script setup&gt;
+import { ref } from 'vue'
 import UserCard from './components/UserCard.vue'
+
+const user = ref({ name: '李四', role: 'UI 设计师' })
 &lt;/script&gt;
 
 &lt;template&gt;
   &lt;!-- 静态值：直接写字符串 --&gt;
   &lt;UserCard name=&quot;张三&quot; role=&quot;前端工程师&quot; /&gt;
 
-  &lt;!-- 动态值：加冒号 :，后面写 JS 表达式 --&gt;
+  &lt;!-- 动态值：加冒号 :，后面写 JS 表达式（模板自动解包 user，不用写 user.value） --&gt;
   &lt;UserCard :name=&quot;user.name&quot; :role=&quot;user.role&quot; /&gt;
 &lt;/template&gt;
 </code></pre></div>
@@ -18477,7 +18514,13 @@ const product = ref({
 <h2 id="sec-05-05.2-Props三种传法-h2-6">🛠 四、完整可运行示例：三种方式一起上</h2>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- ProductCard.vue --&gt;
 &lt;script setup&gt;
-defineProps(['name', 'price', 'brand', 'inStock'])
+// inStock 显式声明为 Boolean，下面静态简写 `in-stock` 才能正确转成 true
+defineProps({
+  name: String,
+  price: [String, Number],
+  brand: String,
+  inStock: Boolean
+})
 &lt;/script&gt;
 
 &lt;template&gt;
@@ -18600,7 +18643,7 @@ defineProps(['inStock'])
 <li><strong>静态传的是字符串</strong>：<code>age="18"</code> 传过去一定是字符串，要传数字、布尔、对象必须加冒号</li>
 <li><strong>动态传任意 JS 类型</strong>：<code>:count="5"</code>、<code>:visible="isShow"</code>、<code>:user="userObj"</code>，冒号后面就是表达式</li>
 <li><strong>展开传值</strong>：<code>v-bind="obj"</code> 把对象所有属性一次性变成 props，和数据结构刚好对应时特别省事。对象的 key 与标签书写都会归一化（kebab-case 也能命中 camelCase prop），推荐统一写 <strong>camelCase</strong> 保持一致</li>
-<li><strong>注意陷阱</strong>：布尔值写静态会传成字符串&rdquo;true&rdquo;；布尔简写（只写 prop 名）<strong>必须</strong>子组件声明了 <code>type: Boolean</code> 才生效；对象/数组不动态传只会得到 <code>[object Object]</code></li>
+<li><strong>注意陷阱</strong>：布尔值别写静态 <code>in-stock="true"</code>——传过去是字符串 <code>"true"</code> 而不是 <code>true</code>；只写属性名 <code>in-stock</code> 的简写<strong>必须</strong>子组件用 <code>inStock: Boolean</code> 声明才转成 <code>true</code>（数组写法 <code>defineProps(['inStock'])</code> 下收到的其实是空字符串 <code>''</code>）；对象/数组不动态传只会得到 <code>[object Object]</code></li>
 </ul>
 <blockquote>
 <p>🧊 <strong>冷知识</strong>：<code>v-bind</code> 简写 <code>:</code> 的历史很&rdquo;省字&rdquo;——Vue 1.x 里写 <code>v-bind:</code>，Vue 2 引入 <code>:</code> 简写后大家就再也没写过全称。它还有个孪生兄弟 <code>@</code>（<code>v-on</code> 简写），<code>v-bind="obj"</code> 不加参数名的用法是官方文档里最容易被忽略的&rdquo;彩蛋&rdquo;。</p>
@@ -18675,10 +18718,14 @@ defineProps(['inStock'])
 <p>用现实生活类比——你爸给你一张银行卡，你可以拿这张卡<strong>消费</strong>（读取数据），但你不能<strong>改密码</strong>（修改余额）。密码是银行（父组件）管的。</p>
 <p>如果你允许子组件随便改 props，会出什么问题？</p>
 <p><img width="720" height="400" loading="lazy" alt="图 5-2：单向数据流——数据从父组件流向子组件，不能反向" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNzIwIDQwMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48ZGVmcz48bWFya2VyIGlkPSJhcnJvdy1nb29kIiBtYXJrZXJXaWR0aD0iMTAiIG1hcmtlckhlaWdodD0iNyIgcmVmWD0iMTAiIHJlZlk9IjMuNSIgb3JpZW50PSJhdXRvIj48cG9seWdvbiBwb2ludHM9IjAgMCwgMTAgMy41LCAwIDciIGZpbGw9IiMyYjhhM2UiLz48L21hcmtlcj48bWFya2VyIGlkPSJhcnJvdy1iYWQiIG1hcmtlcldpZHRoPSIxMCIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSIxMCIgcmVmWT0iMy41IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBvbHlnb24gcG9pbnRzPSIwIDAsIDEwIDMuNSwgMCA3IiBmaWxsPSIjYzkyYTJhIi8+PC9tYXJrZXI+PC9kZWZzPjxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDAwIiBmaWxsPSIjZmFmYWZhIi8+PHRleHQgeD0iMzYwIiB5PSIyOCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyMTI1MjkiIGZvbnQtc2l6ZT0iMTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWNleWQkeaVsOaNrua1ge+8mueItiDihpIg5a2Q77yI5LiN6IO95Y+N5ZCR77yJPC90ZXh0PjwhLS0g54i257uE5Lu2IC0tPjxyZWN0IHg9IjQwIiB5PSI1NSIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIyODAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2FkYjViZCIgcng9IjQiLz48dGV4dCB4PSIxNzAiIHk9IjgyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+54i257uE5Lu277yI5pWw5o2u5omA5pyJ6ICF77yJPC90ZXh0PjxyZWN0IHg9IjU2IiB5PSIxMDAiIHdpZHRoPSIyMjgiIGhlaWdodD0iMzIiIGZpbGw9IiNmOGY5ZmEiIHN0cm9rZT0iI2RlZTJlNiIgcng9IjMiLz48dGV4dCB4PSIxNzAiIHk9IjEyMSIgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZGF0YS51c2VyLm5hbWUgPSAi5byg5LiJIjwvdGV4dD48cmVjdCB4PSI1NiIgeT0iMTQwIiB3aWR0aD0iMjI4IiBoZWlnaHQ9IjMyIiBmaWxsPSIjZjhmOWZhIiBzdHJva2U9IiNkZWUyZTYiIHJ4PSIzIi8+PHRleHQgeD0iMTcwIiB5PSIxNjEiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuaooeadv+mHjOe7keWumiBwcm9wPC90ZXh0Pjx0ZXh0IHg9IjE3MCIgeT0iMjA4IiBmaWxsPSIjMmI4YTNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5Y+v5Lul77ya5a6a5LmJICsg5L+u5pS5PC90ZXh0Pjx0ZXh0IHg9IjE3MCIgeT0iMjI4IiBmaWxsPSIjODY4ZTk2IiBmb250LXNpemU9IjEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7otJ/otKPmiormlbDmja4i5Lyg5LiL5Y67IjwvdGV4dD48cmVjdCB4PSI1NiIgeT0iMjcwIiB3aWR0aD0iMjI4IiBoZWlnaHQ9IjMyIiBmaWxsPSIjZWJmYmVlIiBzdHJva2U9IiNiMmYyYmIiIHJ4PSIzIi8+PHRleHQgeD0iMTcwIiB5PSIyOTEiIGZpbGw9IiMyYjhhM2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn5GRIOaVsOaNrueahCLogIHmnb8iPC90ZXh0PjwhLS0g5a2Q57uE5Lu2IC0tPjxyZWN0IHg9IjQyMCIgeT0iNTUiIHdpZHRoPSIyNjAiIGhlaWdodD0iMjgwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiNhZGI1YmQiIHJ4PSI0Ii8+PHRleHQgeD0iNTUwIiB5PSI4MiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWtkOe7hOS7tu+8iOWPquivu+a2iOi0ueiAhe+8iTwvdGV4dD48cmVjdCB4PSI0MzYiIHk9IjEwMCIgd2lkdGg9IjIyOCIgaGVpZ2h0PSIzMiIgZmlsbD0iI2Y4ZjlmYSIgc3Ryb2tlPSIjZGVlMmU2IiByeD0iMyIvPjx0ZXh0IHg9IjU1MCIgeT0iMTIxIiBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5kZWZpbmVQcm9wcyh7IG5hbWUgfSk8L3RleHQ+PHJlY3QgeD0iNDM2IiB5PSIxNDAiIHdpZHRoPSIyMjgiIGhlaWdodD0iMzIiIGZpbGw9IiNmOGY5ZmEiIHN0cm9rZT0iI2RlZTJlNiIgcng9IjMiLz48dGV4dCB4PSI1NTAiIHk9IjE2MSIgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5qih5p2/6YeM55SoIHt7IG5hbWUgfX08L3RleHQ+PHRleHQgeD0iNTUwIiB5PSIyMDgiIGZpbGw9IiMyYjhhM2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lj6/ku6XvvJror7vlj5YgKyDmuLLmn5M8L3RleHQ+PHRleHQgeD0iNTUwIiB5PSIyMjgiIGZpbGw9IiNjOTJhMmEiIGZvbnQtc2l6ZT0iMTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuS4jeiDve+8muebtOaOpeaUuSBwcm9wcy5uYW1lPC90ZXh0PjxyZWN0IHg9IjQzNiIgeT0iMjcwIiB3aWR0aD0iMjI4IiBoZWlnaHQ9IjMyIiBmaWxsPSIjZjhmOWZhIiBzdHJva2U9IiNkZWUyZTYiIHJ4PSIzIi8+PHRleHQgeD0iNTUwIiB5PSIyOTEiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7wn5OWIOaVsOaNrueahCLnlKjmiLciPC90ZXh0PjwhLS0g5q2j5ZCR566t5aS077ya54i24oaS5a2QIC0tPjxsaW5lIHgxPSIzMDUiIHkxPSIxOTUiIHgyPSIzOTUiIHkyPSIxOTUiIHN0cm9rZT0iIzJiOGEzZSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93LWdvb2QpIi8+PHRleHQgeD0iMzUwIiB5PSIxODciIGZpbGw9IiMyYjhhM2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj46bmFtZT0idXNlci5uYW1lIjwvdGV4dD48cmVjdCB4PSIzMTgiIHk9IjIwNSIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIwIiBmaWxsPSIjZWJmYmVlIiBzdHJva2U9IiNiMmYyYmIiIHJ4PSIzIi8+PHRleHQgeD0iMzUwIiB5PSIyMTkiIGZpbGw9IiMyYjhhM2UiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7inJMg5YWB6K64PC90ZXh0PjwhLS0g5Y+N5ZCR566t5aS077ya5a2Q4oaS54i277yI56aB5q2i77yJIC0tPjxsaW5lIHgxPSIzOTUiIHkxPSIzMjAiIHgyPSIzMDUiIHkyPSIzMjAiIHN0cm9rZT0iI2M5MmEyYSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIG1hcmtlci1lbmQ9InVybCgjYXJyb3ctYmFkKSIvPjx0ZXh0IHg9IjM1MCIgeT0iMzEzIiBmaWxsPSIjYzkyYTJhIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+cHJvcHMubmFtZSA9ICLmnY7lm5siPC90ZXh0PjxyZWN0IHg9IjMxOCIgeT0iMzMyIiB3aWR0aD0iNjQiIGhlaWdodD0iMjAiIGZpbGw9IiNmZmY1ZjUiIHN0cm9rZT0iI2ZmYzljOSIgcng9IjMiLz48dGV4dCB4PSIzNTAiIHk9IjM0NiIgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKclyDnpoHmraI8L3RleHQ+PC9zdmc+"></p>
-<p>假如 <code>UserCard</code> 里改了 <code>name</code>：</p>
+<p>先分清两种情况：</p>
+<ul>
+<li><strong>直接改顶层 prop</strong>（<code>props.name = '李四'</code>）：Vue 的只读保护会在控制台告警并阻止写入，改不动。</li>
+<li><strong>改对象 prop 的深层属性</strong>（<code>props.user.name = '李四'</code>，见本节后半）：Vue <strong>不告警</strong>，会悄无声息地改到父组件的数据——这才是真正危险的情况：</li>
+</ul>
 <ol>
-<li>父组件里的 <code>user.name</code> 没变 → 数据和 UI 不一致</li>
-<li>另一个子组件 <code>&lt;UserAvatar :name="user.name" /&gt;</code> 也没变 → 组件之间的数据不同步</li>
+<li>父组件里的 <code>user.name</code> 跟着被悄悄改了——数据所有权本该在父组件，现在子组件越权写入</li>
+<li>另一个用同一个 <code>user</code> 对象的子组件也跟着变，却没人发过任何事件通知</li>
 <li>你查 bug 时完全不知道 <code>name</code> 是&rdquo;谁在什么时候改的&rdquo;</li>
 </ol>
 <p>这就是 Vue 强制 <strong>&ldquo;单向数据流&rdquo;</strong> 的原因——<strong>数据总是从父组件流向子组件，绝不能反向写回</strong>。</p>
@@ -19315,7 +19362,7 @@ const { name } = props   // 不响应也没关系，反正只读一次
 
 <hr>
 <h2 id="sec-05-05.4-解构Props：写得简洁点-h2-9">📝 即时练习</h2>
-<p><strong>练习 1</strong>：改造 5.3 节的 <code>Counter</code> 组件，用 <code>defineProps</code> 对象语法给所有 props 加上类型和默认值，用 Vue 3.5+ 响应式解构（<code>const { count = 0 } = defineProps({...})</code>）替代 <code>props.xxx</code>。</p>
+<p><strong>练习 1</strong>：改造 5.3 节的 <code>Counter</code> 组件（它的 props 是 <code>initialCount</code>、<code>step</code>、<code>label</code>），用 <code>defineProps</code> 对象语法给这三个 props 加上类型和默认值，再用 Vue 3.5+ 响应式解构（<code>const { initialCount, step, label } = defineProps({...})</code>）替代 <code>props.xxx</code>。</p>
 <p><strong>练习 2</strong>：写一个 <code>Alert</code> 消息提示组件，接收 <code>type</code>（<code>'success'</code> / <code>'warning'</code> / <code>'error'</code>）、<code>message</code>、<code>closable</code>（布尔，默认 <code>true</code>），用 <code>validator</code> 校验 type。根据 type 显示不同颜色。</p>
 <p><strong>练习 3</strong>：在 <code>Alert</code> 组件里用 Vue 3.5+ 响应式解构 props（<code>const { type = 'success', message } = defineProps({...})</code>），写一个 <code>computed</code> 根据 type 返回对应的 CSS 类名。</p>
 <hr>
@@ -19759,11 +19806,14 @@ import RateInput from './components/RateInput.vue'
 
 const score = ref(0)
 
-// 方式 1：用 $event 接收（只有一个参数时最简洁）
+// 方式 3 的方法定义：Vue 会把 emit 的参数自动传进来
+function handleChange(val) {
+  score.value = val
+}
 &lt;/script&gt;
 
 &lt;template&gt;
-  &lt;!-- $event 就是 emit 传来的参数 --&gt;
+  &lt;!-- 方式 1：$event 就是 emit 传来的参数（只有一个参数时最简洁） --&gt;
   &lt;RateInput @change=&quot;score = $event&quot; /&gt;
 
   &lt;!-- 方式 2：用函数参数 --&gt;
@@ -19772,13 +19822,6 @@ const score = ref(0)
   &lt;!-- 方式 3：用方法名（Vue 自动传参） --&gt;
   &lt;RateInput @change=&quot;handleChange&quot; /&gt;
 &lt;/template&gt;
-
-&lt;script setup&gt;
-// 方式 3 的方法定义
-function handleChange(val) {
-  score.value = val
-}
-&lt;/script&gt;
 </code></pre></div>
 <blockquote class="quote-chat">
 <p><span class="q-avatar">💬</span> <strong>老师备注</strong>：方式 3 最常用——写一个方法名，Vue 自动把 emit 的参数传进去。如果 emit 传了多个参数，方法也会依次接收。</p>
@@ -20796,7 +20839,7 @@ D. 直接修改 <code>props.xxx = newValue</code>  </p>
 </blockquote>
 <h3>Step 1：定义好&rdquo;一条商品&rdquo;的数据结构</h3>
 <p>在父组件准备本地数据，字段固定为 <code>id / title / price / likes / dislikes</code>，另外维护每件商品的&rdquo;我的态度&rdquo;（未投 / 赞 / 踩）与&rdquo;是否收藏&rdquo;，方便做防刷票和收藏回显。</p>
-<h3>Step 2：写子组件 <code>VotePanel</code>——props 只读 + emit 上报（回顾 5.1 / 5.6）</h3>
+<h3>Step 2：写子组件 <code>GoodsCard</code>——props 只读 + emit 上报（回顾 5.1 / 5.6）</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
 const props = defineProps({
   id: Number,
@@ -20804,14 +20847,14 @@ const props = defineProps({
   likes: Number,
   dislikes: Number
 })
-const emit = defineEmits(['vote', 'collect'])
+const emit = defineEmits(['vote'])
 &lt;/script&gt;
 &lt;template&gt;
-  &lt;div class=&quot;vote-panel&quot;&gt;
+  &lt;div class=&quot;goods-card&quot;&gt;
     &lt;h4&gt;{ title }&lt;/h4&gt;
     &lt;button @click=&quot;emit('vote', { id, type: 'like' })&quot;&gt;👍 { likes }&lt;/button&gt;
     &lt;button @click=&quot;emit('vote', { id, type: 'dislike' })&quot;&gt;👎 { dislikes }&lt;/button&gt;
-    &lt;!-- 收藏按钮用 v-model 语法糖，见 Step 4 --&gt;
+    &lt;!-- ⭐ 收藏：用 defineModel 双向绑定，见 Step 4 --&gt;
   &lt;/div&gt;
 &lt;/template&gt;
 </code></pre></div>
@@ -20819,7 +20862,7 @@ const emit = defineEmits(['vote', 'collect'])
 <p>锚点检查：组件内部<strong>绝不</strong>写 <code>props.likes++</code>（只读，回顾 5.3）——所有改动都通过 emit 请父组件完成，父子各管一摊。</p>
 </blockquote>
 <h3>Step 3：父组件接住事件、统一改状态（回顾 5.6 传参）</h3>
-<p>父组件写一个 <code>handleVote(payload)</code>，<code>payload</code> 里带着 <code>id</code> 和 <code>type</code>。用最朴素的写法：先按 <code>id</code> 找到对应商品，再修改它的 <code>likes / dislikes</code>（对象字段的直接增减在这一步是可行的，更讲究的&rdquo;不可变更新姿势&rdquo;到第 3 章再系统学）：</p>
+<p>父组件写一个 <code>handleVote(payload)</code>，<code>payload</code> 里带着 <code>id</code> 和 <code>type</code>。用最朴素的写法：先按 <code>id</code> 找到对应商品，再修改它的 <code>likes / dislikes</code>（直接改字段最省事；第 3 章 3.9 已学过不可变原则，想更严谨可以用 <code>goods.value = goods.value.map(...)</code> 整体替换）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">function handleVote({ id, type }) {
   const target = goods.value.find((item) =&gt; item.id === id)
   if (!target) return
@@ -20837,16 +20880,17 @@ const emit = defineEmits(['vote', 'collect'])
 <blockquote>
 <p>锚点检查：父组件 <code>goods</code> 用 <code>ref</code> 声明，模板里 <code>@vote="handleVote"</code> 绑定后，点按钮数字能正确增/减——事件链路（子 → 父）就通了。</p>
 </blockquote>
-<h3>Step 4：收藏按钮换成 v-model（回顾 5.7）</h3>
+<h3>Step 4：收藏按钮用 <code>v-model</code>（回顾 5.7）</h3>
 <p>把收藏单独抽成小组件 <code>FavoriteStar</code>，内部用 <code>defineModel</code> 暴露一个布尔状态，自身只管&rdquo;点击取反&rdquo;：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
-const collected = defineModel('collected', { type: Boolean, default: false })
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- FavoriteStar.vue --&gt;
+&lt;script setup&gt;
+const collected = defineModel({ type: Boolean, default: false })
 &lt;/script&gt;
 &lt;template&gt;
   &lt;button :class=&quot;{ collected }&quot; @click=&quot;collected = !collected&quot;&gt;⭐ 收藏&lt;/button&gt;
 &lt;/template&gt;
 </code></pre></div>
-<p>父组件使用：<code>&lt;FavoriteStar v-model:collected="favorites[id]" /&gt;</code>——父组件只维护 <code>favorites</code> 状态，子组件点一下，父组件数据自动同步。</p>
+<p><code>GoodsCard.vue</code> 里再加一行 <code>const collected = defineModel({ type: Boolean, default: false })</code>，把收藏状态转发给 <code>&lt;FavoriteStar v-model="collected" /&gt;</code>；父组件则写 <code>&lt;GoodsCard v-model="favorites[item.id]" @vote="handleVote" ... /&gt;</code>——父组件只维护 <code>favorites</code> 状态，一路双向同步到最里层的星星按钮。</p>
 <h3>Step 5：加一点&rdquo;真实感&rdquo;的界面</h3>
 <p>标题显示&rdquo;口碑得分&rdquo;、切换商品、已收藏的按钮高亮……把投票组件复用 3 次以上，每条数据独立验证。想一想：为什么这条链路上，props 向下、emit 向上、v-model 双向，各自只干自己那一件事？</p>
 <blockquote>
@@ -21187,7 +21231,7 @@ const collectedCount = computed(
 
 | 验证动作 | 观察到什么 | 对应小节 |
 |---|---|---|
-| 把 `GoodsCard.vue` 里的 `v-model="favorites[item.id]"` 改成 `:model-value="favorites[item.id]"`（只传不收） | ⭐ 按钮在**自己那一层**还是会变色，但父组件的 `favorites` 永远不变——单向绑定收不到子组件的更新 | 5.7 v-model 本质 |
+| 把 `App.vue` 里的 `v-model="favorites[item.id]"` 改成 `:model-value="favorites[item.id]"`（只传不收） | 点 ⭐ 按钮**毫无反应**——父组件没监听 `update:modelValue`，`defineModel` 写不回去，收藏状态永远不变 | 5.7 v-model 本质 |
 | 把 `defineModel()` 换成手写的老两行：`defineProps({ modelValue: Boolean })` + `defineEmits(['update:modelValue'])`，再手动 emit | 行为完全一样——`defineModel` 只是把这两行包装成"读得到、写得出"的 ref | 5.7 defineModel |
 | 在 `GoodsCard.vue` 里直接写 `props.likes++` | 控制台报 "Set operation on key ... failed: target is readonly"，数字纹丝不动 | 5.3 props 只读 |
 | 连点两次 👍 | 数字先 +1 再 -1 回到 12，按钮的 active 高亮也消失了——"再点一次 = 取消"由 `myAttitude` 决定 | 5.6 事件传参 |
@@ -21648,8 +21692,8 @@ onMounted(() =&gt; {
 <tbody>
 <tr>
 <td><code>setup()</code> / <code>&lt;script setup&gt;</code></td>
-<td>组件创建时，<code>data</code> 和 <code>computed</code> 初始化前</td>
-<td>声明响应式数据、computed、methods</td>
+<td>组件创建时最先执行；选项式 API 的 <code>data</code> / <code>computed</code> / <code>methods</code> 正是在 setup 阶段初始化的</td>
+<td>声明响应式数据、computed、方法，注册生命周期钩子</td>
 </tr>
 <tr>
 <td><code>onBeforeMount</code></td>
@@ -22007,7 +22051,8 @@ localStorage.setItem('lastKeyword', keyword.value)
 </tbody>
 </table></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>computed</code> 是纯计算——同样输入永远同样输出，Vue 还能缓存它。<code>watch</code> 和 <code>watchEffect</code> 就是 Vue 给副作用&rdquo;安排的位置&rdquo;，告诉 Vue：&rdquo;数据变了，请帮我干这些事&rdquo;。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>axios</code> 不是 Vue 自带的，是第三方 HTTP 请求库，使用前要 <code>npm install axios</code> 并在 <code>&lt;script setup&gt;</code> 里 <code>import axios from 'axios'</code>（第 9 章会系统讲）。本节示例统一用浏览器原生 <code>fetch()</code>，不需要额外装包。</p>
+<p>💬 <strong>老师备注</strong>：<code>computed</code> 是纯计算——同样输入永远同样输出，Vue 还能缓存它。<code>watch</code> 和 <code>watchEffect</code> 就是 Vue 给副作用&rdquo;安排的位置&rdquo;，告诉 Vue：&rdquo;数据变了，请帮我干这些事&rdquo;。</p>
 </blockquote>
 <hr>
 <h2 id="sec-06-06.2-副作用：到底是个啥-h2-5">🔍 三、为什么需要专门的 API 管理副作用？</h2>
@@ -22033,8 +22078,8 @@ watch(keyword, (newVal) =&gt; {
 </code></pre></div>
 <p>三个好处：
 1. <strong>自动触发</strong>：<code>keyword</code> 变了，副作用自动执行，不用手动调
-2. <strong>自动追踪</strong>：不用指定&rdquo;哪些数据变了要干啥&rdquo;，Vue 自己知道
-3. <strong>自动清理</strong>：组件卸载时 Vue 会自动停掉 watch（配合 <code>onWatcherCleanup</code> 更安全）</p>
+2. <strong>明确声明依赖</strong>：<code>watch(keyword, ...)</code> 指明&rdquo;盯住谁&rdquo;；6.4 要学的 <code>watchEffect</code> 连来源都不用指定，Vue 自动追踪回调里读到的响应式数据
+3. <strong>自动清理</strong>：组件卸载时 Vue 会自动停掉 watch（配合 <code>onWatcherCleanup</code>——Vue 3.5+ 的独立清理 API，6.6 会详讲——更安全）</p>
 <hr>
 <h2 id="sec-06-06.2-副作用：到底是个啥-h2-6">🛠 四、完整示例：副作用 vs 纯计算</h2>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
@@ -22070,8 +22115,8 @@ watch(keyword, async (newKeyword) =&gt; {
     &lt;input v-model=&quot;keyword&quot; placeholder=&quot;输入搜索关键词&quot; /&gt;
     &lt;p&gt;匹配数量：{ filteredResults.length }&lt;/p&gt;
     &lt;ul&gt;
-      &lt;li v-for=&quot;item in filteredResults&quot; :key=&quot;item.id&quot;&gt;
-        { item.name }
+      &lt;li v-for=&quot;item in filteredResults&quot; :key=&quot;item&quot;&gt;
+        { item }
       &lt;/li&gt;
     &lt;/ul&gt;
   &lt;/div&gt;
@@ -22158,7 +22203,7 @@ watch(keyword, async (newKeyword) =&gt; {
 │   ├── 清理：定时器、WebSocket、事件监听、AbortController
 │   └── 与 onMounted 成对出现
 └── 模板引用（template ref）
-    ├── const el = ref(null) → &lt;div :ref=&quot;el&quot;&gt;
+    ├── const el = ref(null) → &lt;div ref=&quot;el&quot;&gt;
     └── 只能在 onMounted 之后访问 el.value
 </code></pre></div>
 <p>不少新手把&rdquo;在 setup 里直接发请求&rdquo;和&rdquo;在 onMounted 里发请求&rdquo;混着写，结果时好时坏：有时能拿 DOM、有时拿不到，图表时渲染时空白。原因很简单——setup 执行时组件还没挂到页面上。<code>onMounted</code> 系列钩子就是给&rdquo;时机敏感&rdquo;操作兜底的，本节讲清各钩子触发时机与成对清理套路。</p>
@@ -22229,6 +22274,9 @@ onMounted(() =&gt; {
 &lt;/template&gt;
 </code></pre></div>
 <h3>示例 2：初始化 ECharts 图表</h3>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <code>echarts</code> 是第三方图表库，需先 <code>npm install echarts</code> 再 <code>import * as echarts from 'echarts'</code>（第 12 章综合项目会正式用到）；想直接跟着跑这一步就先装包。</p>
+</blockquote>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as echarts from 'echarts'
@@ -22309,7 +22357,7 @@ onUpdated(() =&gt; {
 </code></pre></div>
 <h3>什么时候该用？</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
-import { ref, onUpdated, nextTick } from 'vue'
+import { ref, nextTick } from 'vue'
 
 const list = ref([])
 const listRef = ref(null)
@@ -22423,8 +22471,8 @@ onUnmounted(() =&gt; {
 &lt;/script&gt;
 </code></pre></div>
 <p><strong>修复</strong>：写完 <code>onUnmounted</code> 后对照 <code>onMounted</code> 逐一检查。</p>
-<h3>陷阱 3：<code>onMounted</code> 在子组件先于父组件执行 ❌</h3>
-<p><strong>真相</strong>：Vue 的挂载顺序是<strong>父 <code>onMounted</code> 在所有子组件挂载完成后才执行</strong>。如果你需要&rdquo;父组件等所有子组件都好了再做某事&rdquo;，<code>onMounted</code> 自动满足。</p>
+<h3>陷阱 3：<code>onMounted</code> 子组件先于父组件执行 ❌（其实这是正常规则，不是错误）</h3>
+<p><strong>真相</strong>：Vue 的挂载顺序是<strong>子组件先挂载、父组件后挂载</strong>——所以子组件的 <code>onMounted</code> 先跑，父组件的 <code>onMounted</code> 在<strong>所有子组件挂载完成后</strong>才执行。如果你需要&rdquo;父组件等所有子组件都好了再做某事&rdquo;，<code>onMounted</code> 自动满足，无需额外处理。反过来，别指望在父组件的 <code>onMounted</code> 之前就让子组件已挂载完毕。</p>
 <hr>
 <h2 id="sec-06-06.3-onMounted系列钩子-h2-8">🧠 本节小结</h2>
 <ul>
@@ -22952,18 +23000,19 @@ watch(
 </code></pre></div>
 <h3>示例 4：同时监听多个源</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const price = ref(100)
 const quantity = ref(1)
-const total = ref(0)
+// 纯计算用 computed（见 6.7 场景 1），别用 watch 手动赋值
+const total = computed(() =&gt; price.value * quantity.value)
 
-// 同时监听 price 和 quantity
+// 同时监听 price 和 quantity：这里只演示&quot;一次拿到多个源的新旧值&quot;这个能力，
+// 回调里放的是日志这种真正的副作用，而不是算总价
 watch(
   [price, quantity],
   ([newPrice, newQty], [oldPrice, oldQty]) =&gt; {
     console.log(`price: ${oldPrice}→${newPrice}, qty: ${oldQty}→${newQty}`)
-    total.value = newPrice * newQty
   }
 )
 &lt;/script&gt;
@@ -23210,10 +23259,10 @@ watch(bigData, () =&gt; { /* ... */ }, { deep: true })
 │   └── 场景3：事件订阅/WebSocket 清理
 ├── 竞态条件
 │   ├── 快速切换导致旧请求覆盖新请求
-│   ├── 修复方案：AbortController + onWatcherCleanup
-│   └── watchEffect 有内置 onWatcherCleanup 参数
+│   ├── 修复方案：AbortController + onWatcherCleanup（3.5+ 独立 API，不是回调参数）
+│   └── 旧写法：回调参数 onCleanup（watchEffect 第 2 参 / watch 第 3 参）
 └── onCleanup vs onWatcherCleanup
-    ├── Vue 3.2-3.4：watchEffect 回调第 2 参数 onCleanup
+    ├── Vue 3.2-3.4：回调参数 onCleanup
     ├── Vue 3.5+：独立的 onWatcherCleanup(fn)，也兼容旧写法
     └── 推荐新项目直接使用 onWatcherCleanup
 </code></pre></div>
@@ -23436,8 +23485,8 @@ watchEffect(() =&gt; {
 </tr>
 <tr>
 <td><strong>适用 API</strong></td>
-<td>仅 <code>watchEffect</code></td>
-<td><code>watch</code> + <code>watchEffect</code></td>
+<td><code>watchEffect</code> 第 2 参 / <code>watch</code> 第 3 参</td>
+<td><code>watch</code> + <code>watchEffect</code>（回调内直接调用）</td>
 </tr>
 <tr>
 <td><strong>Vue 版本</strong></td>
@@ -23583,7 +23632,7 @@ onUnmounted(() =&gt; {
 <li><strong>别混用</strong>：组件级资源用 onMounted/onUnmounted，watcher 级资源用 onWatcherCleanup</li>
 </ul>
 <blockquote>
-<p>🧊 <strong>冷知识</strong>：<code>onWatcherCleanup</code> 是 Vue 3.5 才正式推出的——此前清理函数只能通过 <code>watchEffect</code> 回调的第二个参数（<code>onCleanup</code>）拿，而且 <code>watch</code> 用起来很别扭。3.5 把它提升为独立 API 后，<code>watch</code> 和 <code>watchEffect</code> 都能统一注册清理逻辑，这也是 3.5 最实用的&rdquo;隐形升级&rdquo;之一。</p>
+<p>🧊 <strong>冷知识</strong>：<code>onWatcherCleanup</code> 是 Vue 3.5 才正式推出的独立 API——此前清理函数只能通过回调参数 <code>onCleanup</code> 拿（<code>watchEffect</code> 是第 2 个参数，<code>watch</code> 是第 3 个参数），参数位置不一致、写起来别扭。3.5 把它提升为独立 API 后，<code>watch</code> 和 <code>watchEffect</code> 都能在回调里统一调用 <code>onWatcherCleanup(fn)</code>，这也是 3.5 最实用的&rdquo;隐形升级&rdquo;之一。</p>
 </blockquote>
 <details><summary>🔍 想深究再看：竞态条件为什么"旧请求覆盖新请求"最危险？</summary>
 
@@ -23697,18 +23746,27 @@ watch(keyword, () =&gt; {
 &lt;/template&gt;
 </code></pre></div>
 <p><strong>判断标准</strong>：如果操作是<strong>用户点击、按键、鼠标拖拽等主动行为触发的</strong>，用事件处理（<code>@click</code>、<code>@submit</code> 等），不要用 <code>watch</code>。</p>
-<h3>场景 3：组件通信 → 用 <code>props</code> + <code>emit</code></h3>
+<h3>场景 3：把 props 转存到另一个 ref 来&rdquo;接收数据&rdquo; → 直接用 props</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
-// ❌ 滥用 watch：子组件监听某个全局变量来&quot;接收&quot;父组件传值
-//   用 watch 监听 props 来实现&quot;父组件的值变了我就更新&quot;
+// ❌ 滥用 watch：props 本身就是响应式的，转存一份纯属多余
 const props = defineProps({ userId: Number })
+const localUserId = ref(null)
 watch(() =&gt; props.userId, (newId) =&gt; {
-  fetchData(newId)  // 这种场景 watch 可以接受，但不是唯一选择
+  localUserId.value = newId   // 只是为了&quot;展示&quot;，模板直接读 props.userId 就好
+})
+
+// ✅ props 变化时确实要&quot;干活&quot;（重新拉数据、重置表单）才用 watch——这是合法的
+watch(() =&gt; props.userId, (newId) =&gt; {
+  fetchData(newId)
 })
 &lt;/script&gt;
+
+&lt;template&gt;
+  &lt;p&gt;用户编号：{ userId }&lt;/p&gt;
+&lt;/template&gt;
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：监听 <code>props</code> 用 <code>watch</code> 本身没错——这是 watch 的合法使用场景。但注意区分：<strong>如果只是要把数据传给子组件展示</strong>，直接 <code>{ props.userId }</code> 就行，不需要 watch。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<strong>监听 <code>props</code> 用 <code>watch</code> 本身没错</strong>，是常见且合法的用法。区分标准只有一个：如果只是把父组件传来的值<strong>显示出来</strong>，直接用 <code>{ userId }</code>，不需要 watch 转存；如果值变化时你要<strong>执行副作用</strong>（发请求、重置表单、同步第三方库），<code>watch(() =&gt; props.userId, ...)</code> 正是正确工具。</p>
 </blockquote>
 <h3>场景 4：常量 / 一次性配置 → 直接写</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-javascript">// ❌ 滥用 watchEffect：监听一个永远不会变的值
@@ -23838,7 +23896,7 @@ watch(c, (val) =&gt; { doSomething(val) })
 <li><strong>判断口诀</strong>：&rdquo;我要一个值&rdquo;→ computed；&rdquo;用户点了什么&rdquo;→ @event；&rdquo;数据变了要干活&rdquo;→ watch/watchEffect；&rdquo;组件启动要干活&rdquo;→ onMounted</li>
 <li><strong>纯计算别用 watch</strong>：watch 里只做 <code>ref.value = 计算</code> 的赋值，基本都可以改成 computed</li>
 <li><strong>用户主动操作别用 watch</strong>：点击/输入直接用事件处理，不需要 watch 监听数据兜一圈</li>
-<li><strong>组件通信别用 watch</strong>：父子通信优先 props + emit，watch 只会让数据流更难追踪</li>
+<li><strong>组件通信别绕 watch</strong>：父传子直接用 props，子通知父用 emit，不需要把 prop 转存成另一个 ref；只有当 props 变化时需要触发副作用（发请求、重置状态）才用 watch</li>
 <li><strong>过度使用症状</strong>：组件里 5+ 个 watch、回调里再改被监听数据、只做简单赋值——都要警惕</li>
 <li><strong>watch 回调改数据要设防</strong>：防止&rdquo;改了→触发→再改&rdquo;的循环</li>
 </ul>
@@ -23984,6 +24042,33 @@ watch(list, () =&gt; { /* 自动 deep */ })
 // ✅ 方案 3：用 getter 监听长度
 watch(() =&gt; list.value.length, () =&gt; { /* 精准监听 */ })
 </code></pre></div>
+<p><strong>三个方案按需求挑一个，别叠着用</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适用需求</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <code>deep: true</code></td>
+<td>数组内部<strong>任意变化</strong>都要响应（增删、改下标、改元素属性）</td>
+<td>深层遍历，大数组有成本</td>
+</tr>
+<tr>
+<td>2. 改用 <code>reactive([...])</code></td>
+<td>从一开始就打算深层监听整个数组（<strong>替换掉原来的 <code>const list = ref(...)</code></strong>）</td>
+<td>整体替换变量会断链，见 3.9</td>
+</tr>
+<tr>
+<td>3. getter 监听 <code>length</code></td>
+<td>只关心&rdquo;条目增删&rdquo;，不关心某一条内容改没改</td>
+<td>改单项内容不会触发（这正是它的省成本之处）</td>
+</tr>
+</tbody>
+</table></div>
 <hr>
 <h2 id="sec-06-06.8-常见反模式：少踩坑-h2-6">💡 反模式 3：<code>deep: true</code> 滥用</h2>
 <h3>症状</h3>
@@ -24572,7 +24657,22 @@ watch(userId, async (newId) =&gt; {
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 6.1 / 6.4 / 6.5 / 6.6 / 6.3 对应小节。</p>
 </blockquote>
 <h3>Step 1：设计&rdquo;状态机&rdquo;</h3>
-<p>番茄钟有两种模式：<code>focus</code>（25 分钟）与 <code>break</code>（5 分钟）。用 <code>reactive</code>（或 <code>ref</code>）存 <code>mode</code>、<code>remainSeconds</code>、<code>running</code>、<code>finishedCount</code> 四个状态。</p>
+<p>番茄钟有两种模式：<code>focus</code>（25 分钟）与 <code>break</code>（5 分钟）。用四个独立的 <code>ref</code> 存 <code>mode</code>、<code>remaining</code>、<code>running</code>、<code>finishedCount</code>——和下方成品保持同一套变量名，别在步骤里换一套写法：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">import { ref } from 'vue'
+
+const FOCUS_MINUTES = 0.1   // 演示版 6 秒，方便快速看完整轮；正式用改回 25
+const BREAK_MINUTES = 0.05  // 演示版 3 秒；正式用改回 5
+const FOCUS_SECONDS = Math.round(FOCUS_MINUTES * 60)
+const BREAK_SECONDS = Math.round(BREAK_MINUTES * 60)
+
+const mode = ref('focus')            // 'focus' 专注 | 'break' 休息
+const remaining = ref(FOCUS_SECONDS) // 剩余秒数
+const running = ref(false)           // 是否在跑表
+const finishedCount = ref(0)         // 已完成的番茄数
+</code></pre></div>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> 用一个 <code>reactive({ mode, remaining, running, finishedCount })</code> 对象也完全等价；关键是步骤和成品别混用两套状态名。</p>
+</blockquote>
 <h3>Step 2：开始/暂停——用 <code>watchEffect</code> 管理定时器（回顾 6.4 / 6.6）</h3>
 <p>关键思路：让定时器的创建/清理<strong>跟着 <code>running</code> 状态走</strong>，用 <code>watchEffect</code> 在副作用里开停：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ⚠️ watchEffect 不支持&quot;return 清理函数&quot;！
@@ -24581,10 +24681,12 @@ watch(userId, async (newId) =&gt; {
 import { watchEffect, onWatcherCleanup } from 'vue'
 
 watchEffect(() =&gt; {
-  if (!state.running) return
+  if (!running.value) return
+  // 注意：remaining 只在 setInterval 的异步回调里读，不在 effect 同步执行期读，
+  // 所以不会成为这个 effect 的依赖（否则每秒都会重建定时器）
   const timer = setInterval(() =&gt; {
-    if (state.remainSeconds &gt; 0) {
-      state.remainSeconds--
+    if (remaining.value &gt; 0) {
+      remaining.value--
     }
   }, 1000)
   onWatcherCleanup(() =&gt; clearInterval(timer))   // 重跑前自动清理旧定时器
@@ -24596,33 +24698,36 @@ watchEffect(() =&gt; {
 <h3>Step 3：到 0 切换模式 + 计数（回顾 6.5 watch）</h3>
 <p>用 <code>watch</code> 监听 <code>remainSeconds</code> 归零的那一刻，而不是在定时器里到处判断：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">watch(
-  () =&gt; state.remainSeconds,
+  remaining,
   (val) =&gt; {
-    if (val !== 0) return
-    if (state.mode === 'focus') {
-      state.finishedCount++
-      state.mode = 'break'
-      state.remainSeconds = BREAK_SECONDS
+    if (val &gt; 0) return
+    if (mode.value === 'focus') {
+      finishedCount.value += 1
+      mode.value = 'break'
+      remaining.value = BREAK_SECONDS
+      // running 保持 true：休息自动接着走（与成品一致）
     } else {
-      state.mode = 'focus'
-      state.remainSeconds = FOCUS_SECONDS
+      mode.value = 'focus'
+      remaining.value = FOCUS_SECONDS
+      running.value = false   // 一轮结束，等用户再点开始
     }
-    state.running = false   // 一轮结束，等用户再点开始
   }
 )
 </code></pre></div>
 <h3>Step 4：同步页面标题——用副作用改&rdquo;外部世界&rdquo;（回顾 6.2 / 6.4）</h3>
 <p>把剩余时间同步到 <code>document.title</code>，这正是副作用的典型场景（改的是 Vue 之外的东西）：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">watchEffect(() =&gt; {
-  const mm = String(Math.floor(state.remainSeconds / 60)).padStart(2, '0')
-  const ss = String(state.remainSeconds % 60).padStart(2, '0')
-  document.title = `${state.running ? '⏳' : '⏸'} ${mm}:${ss} · ${state.mode === 'focus' ? '专注中' : '休息中'}`
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ⚠️ 必须独立写一个 watchEffect，别和 Step 2 的定时器合并（原因见成品备注 ③）
+watchEffect(() =&gt; {
+  const mm = String(Math.floor(remaining.value / 60)).padStart(2, '0')
+  const ss = String(remaining.value % 60).padStart(2, '0')
+  document.title = `${running.value ? '⏳' : '⏸'} ${mm}:${ss} · ${mode.value === 'focus' ? '专注中' : '休息中'}`
 })
 </code></pre></div>
-<h3>Step 5：卸载时兜底清理 + 界面完善</h3>
-<p>即使 <code>watchEffect</code> 已负责清理，也建议在卸载钩子里显式把计时状态归零，形成&rdquo;双保险&rdquo;习惯（回顾 6.3）：</p>
+<h3>Step 5：卸载时恢复标题 + 界面完善</h3>
+<p>组件卸载时 Vue 会<strong>自动停掉本组件的 <code>watchEffect</code></strong>，并自动执行 <code>onWatcherCleanup</code> 注册的 <code>clearInterval</code>，定时器不会泄漏。<strong>不是靠改 <code>running</code> 去&rdquo;触发清理&rdquo;</strong>——卸载后 effect 已经停了，改响应式数据不会再触发它；这里只需把开关归位、恢复页面标题（回顾 6.3）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">onUnmounted(() =&gt; {
-  state.running = false   // 触发 watchEffect 重跑 → 定时器被清理
+  running.value = false
+  document.title = '🍅 番茄钟'
 })
 </code></pre></div>
 <p>界面用 <code>v-if / v-else</code> 显示专注/休息配色，把按钮（开始/暂停/重置）与&rdquo;今日完成番茄&rdquo;统计摆好。</p>
@@ -24919,7 +25024,7 @@ const mounted = ref(true)
 
 原因是：Vue 3.5 的 `watchEffect` 压根不读 effect 函数的返回值。返回清理函数是 Vue 2 时代 `watch` 的老写法（以及 3.2–3.4 时代 `onCleanup` 参数的老写法），到了 3.5 已经被 `onWatcherCleanup()` 这个独立 API 取代了。所以本章 Step 2 里那句注释——"⚠️ watchEffect 不支持 return 清理函数！"——是**必须当真的**。
 
-> 📌 顺手纠正一下本章末尾"冷知识"里的一句话：那里说 `watchEffect` **返回的**清理函数"会被 Vue 当作该次副作用执行前要调用的清理"。这句话在 Vue 3.5 里**不成立**——返回值会被直接丢弃。真正会被调用的是 `onWatcherCleanup` 注册的、以及 `onCleanup` 参数传进来的那两种。读到这里如果你正好试了 `return` 写法，会发现秒数停不下来，别怀疑自己。
+> 📌 **别被旧资料误导**：有些旧教程说 `watchEffect` **返回的**清理函数"会被 Vue 当作该次副作用执行前要调用的清理"。这在 Vue 3.5 里**不成立**——返回值会被直接丢弃，真正会被调用的是 `onWatcherCleanup` 注册的、以及 `onCleanup` 参数传进来的那两种。如果你照旧写法试了 `return`，会发现秒数根本停不下来，别怀疑自己。
 
 **③ 两个 `watchEffect` 必须分开写，不能合并。**
 这是本章最容易踩、也最难自查的坑。定时器那个 effect 里，我们**只在 `setInterval` 的回调内部**读 `remaining`（回调是异步执行的，不在 effect 的同步执行期，所以不会被收集成依赖）；而标题那个 effect 里，我们**同步读了** `remaining`。
