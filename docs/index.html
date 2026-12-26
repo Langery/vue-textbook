@@ -25616,6 +25616,9 @@ async function login() {
 </code></pre></div>
 <p>组合式版本里，登录相关的四个状态 + 一个方法<strong>全写在一起</strong>，你一眼就能看到&rdquo;登录功能用了哪些数据、有哪些逻辑&rdquo;。而且将来如果你想把这个登录逻辑抽成独立的 composable，直接剪切出去就行——几乎零成本。</p>
 <p>两种 API 的差异可以浓缩成一张表：</p>
+<blockquote>
+<p>📖 <strong>名词先解释</strong>：<strong>mixins（混入）</strong>是选项式 API 时代复用逻辑的方式——把一份含 <code>data</code>、<code>methods</code> 等选项的对象「拌进」组件里。它写起来省事，但多个 mixin 有同名成员会互相覆盖，而且打开组件时看不出某个方法到底来自哪个文件，所以中大型项目里逐渐被 composable 取代。</p>
+</blockquote>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -25805,6 +25808,8 @@ export default {
 <p>三个功能的数据、方法、监听全部混在一起。你要改&rdquo;分页&rdquo;功能，得在 <code>data</code>、<code>methods</code>、<code>watch</code> 三个区域来回跳。<strong>这就是&rdquo;横跳式阅读&rdquo;。</strong></p>
 <p>组合式 API 的解决方案：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
+import { ref, watch } from 'vue'
+
 // ===== A: 搜索功能 =====
 const searchKeyword = ref('')
 const filteredUsers = ref([])
@@ -25828,7 +25833,11 @@ function selectAll() { /* ... */ }
 </code></pre></div>
 <p>同一功能的代码聚在一起，阅读路径大幅缩短。</p>
 <hr>
+<blockquote class="quote-tip">
+<p><span class="q-avatar">💡</span> <strong>顺手回顾：响应式粒度可以按需挑</strong>——组合式 API 把 <code>ref</code>、<code>shallowRef</code> 等 API 直接交到你手里，不再被选项式 API 的固定选项框住。<code>ref</code> 会深层递归代理对象内部；<code>shallowRef</code>（3.10 讲过）只追踪 <code>.value</code> 整体被替换，不代理内部属性，适合大对象或第三方实例。下图对照两者的追踪范围：</p>
+</blockquote>
 <p><img width="720" height="410" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iNDEwIiB2aWV3Qm94PSIwIDAgNzIwIDQxMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQxMCIgZmlsbD0iI2ZhZmFmYSIvPjx0ZXh0IHg9IjM2MCIgeT0iMzAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiBmb250LXNpemU9IjE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zaGFsbG93UmVmIHZzIHJlZu+8muWTjeW6lOW8j+eahOS9nOeUqOiMg+WbtOS4jeS4gOagtzwvdGV4dD48IS0tIOW3puagj++8mnJlZiAtLT48cmVjdCB4PSIyMCIgeT0iNDgiIHdpZHRoPSIzMzAiIGhlaWdodD0iMjcwIiBmaWxsPSIjZTdmM2ZmIiBzdHJva2U9IiMxOTcxYzIiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjE4NSIgeT0iNzQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTk3MWMyIiBmb250LXNpemU9IjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yZWYoKSDigJQg5rex5bGC5ZON5bqU5byPPC90ZXh0PjxyZWN0IHg9IjM2IiB5PSI4OCIgd2lkdGg9IjI5OCIgaGVpZ2h0PSI0MiIgZmlsbD0iI2NjZTVmZiIgc3Ryb2tlPSIjNzRjMGZjIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIxODUiIHk9IjEwNiIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZpbGw9IiMxOTcxYzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmNvbnN0IHN0YXRlID0gcmVmKHsgbGlzdDogWzEsMl0gfSk8L3RleHQ+PHRleHQgeD0iMTg1IiB5PSIxMjYiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWkluWxguWSjOmHjOWxgumDveiiqyBQcm94eSDljIXkvY88L3RleHQ+PHJlY3QgeD0iNTIiIHk9IjE0NCIgd2lkdGg9IjI2NiIgaGVpZ2h0PSIzOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMTk3MWMyIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIxODUiIHk9IjE2OCIgZmlsbD0iIzE5NzFjMiIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+56ysIDEg5bGCIHN0YXRlIOKGkiDlk43lupTlvI8g4pyTPC90ZXh0PjxyZWN0IHg9IjY4IiB5PSIxOTAiIHdpZHRoPSIyMzQiIGhlaWdodD0iMzgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMTg1IiB5PSIyMDQiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuesrCAyIOWxgiBzdGF0ZS5saXN0IOKGkiDlk43lupTlvI8g4pyTPC90ZXh0PjxyZWN0IHg9Ijg0IiB5PSIyMzYiIHdpZHRoPSIyMDIiIGhlaWdodD0iMzgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMTg1IiB5PSIyNjAiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuesrCAzIOWxgiBzdGF0ZS5saXN0WzBdIOKGkiDlk43lupTlvI8g4pyTPC90ZXh0Pjx0ZXh0IHg9IjE4NSIgeT0iMjk2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzE5NzFjMiIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pS55Yiw56ysIDMg5bGC77yM6KeG5Zu+54Wn5qC35pu05pawPC90ZXh0PjwhLS0g5Y+z5qCP77yac2hhbGxvd1JlZiAtLT48cmVjdCB4PSIzNzAiIHk9IjQ4IiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjI3MCIgZmlsbD0iI2YwZjllOCIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI1MzUiIHk9Ijc0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+c2hhbGxvd1JlZigpIOKAlCDlj6rmnInnrKzkuIDlsYI8L3RleHQ+PHJlY3QgeD0iMzg2IiB5PSI4OCIgd2lkdGg9IjI5OCIgaGVpZ2h0PSI0MiIgZmlsbD0iI2Q4ZjVjYyIgc3Ryb2tlPSIjYTllMDk1IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI1MzUiIHk9IjEwNiIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZpbGw9IiMyZjllNDQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmNvbnN0IHN0YXRlID0gc2hhbGxvd1JlZih7PC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMTI2IiBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lj6rmnInlpJblsYLmmK/lk43lupTlvI/nmoQ8L3RleHQ+PHJlY3QgeD0iNDAyIiB5PSIxNDQiIHdpZHRoPSIyNjYiIGhlaWdodD0iMzgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJmOWU0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iNTM1IiB5PSIxNjgiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuesrCAxIOWxgiBzdGF0ZSDihpIg5ZON5bqU5byPIOKckzwvdGV4dD48cmVjdCB4PSI0MTgiIHk9IjE5MCIgd2lkdGg9IjIzNCIgaGVpZ2h0PSIzOCIgZmlsbD0iI2Y4ZjlmYSIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI1MzUiIHk9IjIxNCIgZmlsbD0iIzg2OGU5NiIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+56ysIDIg5bGCIOKGkiDmma7pgJrlr7nosaEg4pyXPC90ZXh0PjxyZWN0IHg9IjQzNCIgeT0iMjM2IiB3aWR0aD0iMjAyIiBoZWlnaHQ9IjM4IiBmaWxsPSIjZjhmOWZhIiBzdHJva2U9IiNhZGI1YmQiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjUzNSIgeT0iMjYwIiBmaWxsPSIjODY4ZTk2IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7nrKwgMyDlsYIg4oaSIOaZrumAmuWAvCDinJc8L3RleHQ+PHRleHQgeD0iNTM1IiB5PSIyOTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjYzkyYTJhIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mlLnmt7HlsYLkuI3op6blj5HvvIzopoHmiYvliqggdHJpZ2dlclJlZjwvdGV4dD48IS0tIOW6lemDqOivtOaYjiAtLT48dGV4dCB4PSIzNjAiIHk9IjM0NCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnNoYWxsb3dSZWYg55So5Zyo5ZOq77ya5aSn5pWw57uEIC8g56ys5LiJ5pa55a6e5L6LIC8g5rex5bGC6L+96Liq5rKh5oSP5LmJ55qE5Zy65pmvPC90ZXh0Pjx0ZXh0IHg9IjM2MCIgeT0iMzY4IiBmaWxsPSIjODY4ZTk2IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ltYzlpZfnu5PmnoTlm7rlrprjgIHlj6rkvJrmlbTkvZPmm7/mjaLvvIjmr5TlpoLliIfmjaLmlbTku73phY3nva7vvInml7bvvIxzaGFsbG93UmVmIOabtOecgeaAp+iDvTwvdGV4dD48dGV4dCB4PSIzNjAiIHk9IjM5MiIgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5rex5bGC5pS55LqG55WM6Z2i5Y205rKh5YqoIOKGkiB0cmlnZ2VyUmVmKHN0YXRlKSDmiYvliqjop6blj5HkuIDmrKHmm7TmlrA8L3RleHQ+PC9zdmc+" alt="shallowRef 与 ref 的响应式范围对比"></p>
+<p>本节知道&rdquo;粒度可选&rdquo;这一点即可，具体用哪个仍按 3.10 的选型规则来。</p>
 <h2 id="sec-07-07.2-组合式API的设计动机-h2-4">💡 二、痛点二：逻辑复用困难</h2>
 <h3>2.1 Vue 2 时代的 Mixin</h3>
 <p>在 Vue 2 中，如果你想复用一段逻辑（比如&rdquo;鼠标位置追踪&rdquo;），典型做法是用 <strong>Mixin</strong>（混入）：</p>
@@ -25923,7 +25932,8 @@ const { x, y } = useMouse()  // 一眼看到：x 和 y 来自 useMouse
 <hr>
 <h2 id="sec-07-07.2-组合式API的设计动机-h2-5">🔬 三、痛点三：TypeScript 支持</h2>
 <p>这个对大专阶段不做硬性要求，但你了解一下：选项式 API 中 <code>this</code> 的类型推断一直是个难题，而组合式 API 中一切是普通函数，TypeScript 的类型推导天然完美。</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-ts">// 选项式：this 类型需要额外声明
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-ts">import { ref } from 'vue'
+// 选项式：this 类型需要额外声明
 // 组合式：普通函数，TS 自动推导
 function useCounter(initial: number) {
   const count = ref(initial)  // Ref&lt;number&gt;，自动推导
@@ -26638,7 +26648,7 @@ provide/inject 只在**组件树内**有效——它跟着组件实例走，组�
     ├── Pinia：任意组件（跨路由/跨模块）
     └── Router：URL 参数传递
 </code></pre></div>
-<p>7.4 把 provide/inject 的 API 讲完了，但光会 <code>provide('key', value)</code> 离&rdquo;敢用&rdquo;还差一步：主题切换、多语言、表单上下文……哪些场景真该用它？用错会不会让组件耦合失控？本节从三个真实场景切入，并给你一套&rdquo;要不要上 provide/inject&rdquo;的判断标准——学会之后你才敢在项目里放心用。</p>
+<p>7.4 把 provide/inject 的 API 讲完了，但光会 <code>provide('key', value)</code> 离&rdquo;敢用&rdquo;还差一步：主题切换、多语言、表单上下文……哪些场景真该用它？用错会不会让组件耦合失控？本节从四个真实场景切入，并给你一套&rdquo;要不要上 provide/inject&rdquo;的判断标准——学会之后你才敢在项目里放心用。</p>
 <blockquote>
 <p>🎯 <strong>类比一下：数据传递方案 ≈ 物流发货方式</strong>
 一层楼内递个文件（Props）——顺手就传；跨楼层直达（provide/inject）——走&rdquo;内部传送带&rdquo;；全城配送（Pinia）——上&rdquo;物流中心&rdquo;；写地址靠 URL（Router）——走&rdquo;邮政挂号&rdquo;。选错方式不是不能用，而是要么绕路、要么成本爆炸。</p>
@@ -26746,12 +26756,14 @@ function validateField(field) {
 }
 
 // 向所有 FormItem 后代提供表单上下文
-provide('formContext', readonly({
+// 注意：model 要被 FormItem 的 v-model 写入，不能包 readonly；
+//       只读的是 errors / rules 这类元数据
+provide('formContext', {
   model: props.model,
-  errors: formState.errors,
+  errors: readonly(formState.errors),
   rules: props.rules,
   validateField
-}))
+})
 &lt;/script&gt;
 </code></pre></div>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- SuperFormItem.vue（表单项） --&gt;
@@ -26839,7 +26851,7 @@ const permissions = inject('permissions')
 </code></pre></div>
 <hr>
 <h2 id="sec-07-07.5-provide-inject应用场景-h2-5">🔑 三、进阶：用 Symbol 做 Key</h2>
-<p>直接用字符串 <code>'theme'</code> 作为 key，如果多个模块都 provide 了 <code>'theme'</code>，后一个会覆盖前一个。解决方案：用 <code>Symbol</code> 作为唯一 key。</p>
+<p>直接用字符串 <code>'theme'</code> 作为 key，如果组件树中不同层级都 provide 了 <code>'theme'</code>，后代注入时会拿到<strong>离自己最近的祖先</strong>提供的那一份，容易和预期不符。解决方案：用 <code>Symbol</code> 作为唯一 key。</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// keys.js（统一管理 Injection Key）
 export const THEME_KEY = Symbol('theme')
 export const FORM_KEY = Symbol('form')
@@ -27107,7 +27119,9 @@ const { count, increment } = useCounter()
 count.value++  // ✅ ref 解构不丢响应式
 </code></pre></div>
 <h3>方案 B：返回 reactive（需 toRefs）</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">export function useCounter() {
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">import { reactive, toRefs } from 'vue'
+
+export function useCounter() {
   const state = reactive({ count: 0 })
   return toRefs(state)  // 或 { ...toRefs(state) }
 }
@@ -27191,7 +27205,7 @@ composable 本质是普通函数，调用它只是"在 setup 上下文里执行�
 <hr>
 <h2 id="sec-07-07.6-自定义组合式函数-h2-10">📝 即时练习</h2>
 <p><strong>练习 1</strong>：写一个 <code>useToggle</code> composable，接收初始布尔值，返回 <code>state</code> 和 <code>toggle</code> 方法。</p>
-<p><strong>练习 2</strong>：写一个 <code>useFetch</code> composable，接收 URL，返回 <code>{ data, loading, error }</code>。在 <code>onMounted</code> 中发请求，组件销毁时用 <code>AbortController</code> 取消请求。</p>
+<p><strong>练习 2</strong>：写一个 <code>useFetch</code> composable，接收 URL，返回 <code>{ data, loading, error }</code>。在 <code>onMounted</code> 中发请求，组件销毁时用 <code>AbortController</code> 取消请求。（提示：在 composable 顶层 <code>const controller = new AbortController()</code>，请求时传 <code>fetch(url, { signal: controller.signal })</code>，在 <code>onUnmounted(() =&gt; controller.abort())</code> 里取消；<code>AbortController</code> 是浏览器原生 API，第 9 章会再用到。）</p>
 <p><strong>练习 3</strong>：回顾之前写过的组件，找出 3 个可以抽成 composable 的逻辑块，实际抽出来并在组件中使用。</p>
 <hr>
 <h2 id="sec-07-07.6-自定义组合式函数-h2-11">📚 拓展阅读</h2>
@@ -27573,22 +27587,33 @@ const toggleDark = useToggle(isDark)
 </blockquote>
 <hr>
 <h2 id="sec-07-07.7-实用composable实战-h2-8">⚠️ 六、常见陷阱</h2>
-<h3>陷阱 1：useDebounce 中忘记清理定时器</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ 旧的定时器还在跑，内存泄漏
+<h3>陷阱 1：useDebounce 中忘记取消旧定时器</h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ 旧定时器到点仍会执行，晚到的旧值可能覆盖新值（定时器执行完就结束，并非内存泄漏）
 watch(source, (val) =&gt; {
   setTimeout(() =&gt; { debounced.value = val }, delay)
 })
 
-// ✅ 每次都先清掉上一个
+// ✅ 每次都先清掉上一个，保证只有最后一次输入生效
 watch(source, (val) =&gt; {
   clearTimeout(timer)
   timer = setTimeout(() =&gt; { debounced.value = val }, delay)
 })
 </code></pre></div>
-<h3>陷阱 2：useLocalStorage 的循环写入</h3>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ 可能会在初始化时触发 watch 写入，但通常无害
-// ✅ 更好的做法：用 { immediate: false } 或标志位控制
+<blockquote class="quote-chat">
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：真正的&rdquo;内存泄漏&rdquo;是<strong>该清理的监听器/定时器一直挂着、组件卸载后还占着内存</strong>。防抖里漏 <code>clearTimeout</code> 的问题是旧回调照跑、结果串位，别把两种坑混为一谈；另外组件卸载时也建议清掉 <code>timer</code>。</p>
+</blockquote>
+<h3>陷阱 2：useLocalStorage 不会自动同步多个标签页</h3>
+<p><code>localStorage</code> 是同源标签页共享的，但 A 标签页写入后，B 标签页里已经创建的 <code>data</code> ref <strong>不会自己变</strong>——<code>watch</code> 只监听本页的 <code>data</code>，监听不到别的标签页对 <code>localStorage</code> 的修改。</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// 需要在组件里补一个浏览器原生的 storage 事件监听，并在卸载时移除
+function onStorage(e) {
+  if (e.key === key &amp;&amp; e.newValue !== null) {
+    data.value = JSON.parse(e.newValue)
+  }
+}
+window.addEventListener('storage', onStorage)
+// 组件卸载时：window.removeEventListener('storage', onStorage)
 </code></pre></div>
+<p>（更省心的做法是直接上 VueUse 的 <code>useLocalStorage</code>，它内部已经处理好了这些同步与清理。）</p>
 <h3>陷阱 3：所有组件共享一个 useMouse 实例</h3>
 <p>每个组件调 <code>useMouse()</code> 都会创建独立的 <code>x</code>、<code>y</code> ref 和独立的事件监听器。如果多个组件同时用 <code>useMouse</code>，会在 <code>window</code> 上绑多个 <code>mousemove</code> 监听。这在大多数场景下可以接受，但如果组件数量很多，考虑把 <code>useMouse</code> 做成全局单例。</p>
 <hr>
@@ -27737,20 +27762,24 @@ const vFocus = {
 <h3>3.1 需求</h3>
 <p>点击按钮 → 把一段文本复制到剪贴板 → 短暂显示&rdquo;已复制&rdquo;提示。</p>
 <h3>3.2 实现</h3>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">⚠</span>️ <strong>先了解浏览器限制</strong>：<code>navigator.clipboard.writeText()</code> 属于 Clipboard API，只在<strong>安全上下文</strong>（HTTPS 或 <code>localhost</code>）下可用，且必须由点击这类用户手势触发。把页面部署到 HTTP 内网地址时它会抛错，因此下面代码附带了传统 <code>execCommand</code> 兜底。</p>
+</blockquote>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// directives/vCopy.js
 export const vCopy = {
   mounted(el, binding) {
     // binding.value 是要复制的文本
     el._copyText = binding.value
 
-    el.addEventListener('click', async () =&gt; {
+    el._copyHandler = async () =&gt; {
       try {
         await navigator.clipboard.writeText(el._copyText)
         // 复制成功：改按钮文字提示
         const originalText = el.textContent
         el.textContent = '已复制！'
         el.classList.add('copied')
-        setTimeout(() =&gt; {
+        clearTimeout(el._copyTimer)
+        el._copyTimer = setTimeout(() =&gt; {
           el.textContent = originalText
           el.classList.remove('copied')
         }, 1500)
@@ -27766,12 +27795,20 @@ export const vCopy = {
         document.body.removeChild(textarea)
         alert('已复制（兜底方案）')
       }
-    })
+    }
+
+    el.addEventListener('click', el._copyHandler)
   },
 
   // 如果 binding.value 变化，更新要复制的文本
   updated(el, binding) {
     el._copyText = binding.value
+  },
+
+  // 成对清理：移除监听 + 清掉还没到点的提示定时器
+  unmounted(el) {
+    el.removeEventListener('click', el._copyHandler)
+    clearTimeout(el._copyTimer)
   }
 }
 </code></pre></div>
@@ -27830,12 +27867,19 @@ export const vDebounce = {
 
     let timer = null
 
-    el.addEventListener('input', (e) =&gt; {
+    el._inputHandler = (e) =&gt; {
       clearTimeout(timer)
       timer = setTimeout(() =&gt; {
         binding.value(e)  // 延迟 delay 毫秒后调用回调
       }, delay)
-    })
+    }
+    el._clearDebounce = () =&gt; clearTimeout(timer)
+
+    el.addEventListener('input', el._inputHandler)
+  },
+  unmounted(el) {
+    el.removeEventListener('input', el._inputHandler)
+    el._clearDebounce()
   }
 }
 </code></pre></div>
@@ -27871,20 +27915,27 @@ function handleSearch(e) {
     const delay = binding.arg ? Number(binding.arg) : 300
     let timer = null
 
-    // 支持 .keyup 修饰符：监听 keyup 而非 input
+    // .keyup 修饰符：监听 keyup 而非 input；.enter 则只认回车键
     const eventType = binding.modifiers.keyup ? 'keyup' : 'input'
-
-    el.addEventListener(eventType, (e) =&gt; {
+    el._debounceHandler = (e) =&gt; {
+      if (binding.modifiers.enter &amp;&amp; e.key !== 'Enter') return
       clearTimeout(timer)
       timer = setTimeout(() =&gt; {
         binding.value(e)
       }, delay)
-    })
+    }
+    el._debounceEventType = eventType
+    el._clearDebounce = () =&gt; clearTimeout(timer)
+    el.addEventListener(eventType, el._debounceHandler)
+  },
+  unmounted(el) {
+    el.removeEventListener(el._debounceEventType, el._debounceHandler)
+    el._clearDebounce()
   }
 }
 </code></pre></div>
-<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- 按回车后才触发（用 keyup 事件） --&gt;
-&lt;input v-debounce:500.keyup=&quot;handleSearch&quot; /&gt;
+<div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;!-- 按回车后才触发（用 .keyup.enter 限定回车键，否则任意键都会触发） --&gt;
+&lt;input v-debounce:500.keyup.enter=&quot;handleSearch&quot; /&gt;
 </code></pre></div>
 <hr>
 <h2 id="sec-07-07.8-自定义指令-h2-8">🔄 六、简写形式</h2>
@@ -27941,7 +27992,7 @@ const vMyDirective = { /* ... */ }  // 模板里用 v-my-directive
 <h2 id="sec-07-07.8-自定义指令-h2-10">🧠 本节小结</h2>
 <ul>
 <li><strong>用途</strong>：自定义指令封装&rdquo;作用于单个 DOM 元素&rdquo;的复用行为（自动聚焦、点击外部关闭等）</li>
-<li><strong>注册方式</strong>：本地 <code>directives: { vFocus }</code> / <code>&lt;script setup&gt;</code> 用 <code>vFocus</code> 命名约定；全局 <code>app.directive('focus', {...})</code></li>
+<li><strong>注册方式</strong>：选项式 API 用 <code>directives: { focus: vFocus }</code>（键名不带 <code>v-</code> 前缀）；<code>&lt;script setup&gt;</code> 用 <code>vFocus</code> 命名约定自动映射为 <code>v-focus</code>；全局 <code>app.directive('focus', {...})</code></li>
 <li><strong>指令钩子</strong>：Vue 3 为 <code>created → beforeMount → mounted → updated → beforeUnmount → unmounted</code>，没有 Vue 2 的 <code>inserted</code></li>
 <li><strong>简写形式</strong>：只在 mounted + updated 重复触发时，可直接传一个函数</li>
 <li><strong>值/参数/修饰符</strong>：<code>v-demo:arg.mod="value"</code>，binding 对象里取 <code>value</code>/<code>arg</code>/<code>modifiers</code></li>
@@ -28411,7 +28462,7 @@ useEventListener(window, 'click', () =&gt; console.log('click'))
 // ✅ 如果逻辑很简单，原生 API 更直接
 window.addEventListener('click', () =&gt; console.log('click'))
 </code></pre></div>
-<p>VueUse 的价值在于处理了<strong>清理（cleanup）</strong>和<strong>响应式整合</strong>这些你容易忘记的细节。如果只是给 <code>window</code> 加个事件、组件卸载时也不需要清理，原生写法完全可以。</p>
+<p>VueUse 的价值在于处理了<strong>清理（cleanup）</strong>和<strong>响应式整合</strong>这些你容易忘记的细节。原生写法同样可以在组件里用，但只要在组件内给 <code>window</code> 加监听，就得自己在 <code>onUnmounted</code> 里 <code>removeEventListener</code>——否则组件卸载后监听器还在，既占内存又可能访问已销毁的数据；而 <code>useEventListener</code> 会自动随组件作用域清理。</p>
 <h3>7.2 了解它做了什么</h3>
 <p>使用 VueUse 不代表你不用理解原理。面试官可能会问&rdquo;暗黑模式是怎么实现的&rdquo;——你需要能说出：监听 <code>prefers-color-scheme</code> 媒体查询、操作 <code>document.documentElement.classList</code>、持久化到 <code>localStorage</code>。</p>
 <h3>7.3 版本兼容性</h3>
@@ -28661,17 +28712,18 @@ function startAutoSave() {
   autoSaveScope = effectScope()
 
   autoSaveScope.run(() =&gt; {
+    // 注册清理（作用域停止时触发）
+    // 注意：onScopeDispose 必须在 run() 的同步执行期间调用，不能放进 watchEffect 回调里
+    onScopeDispose(() =&gt; {
+      console.log('自动保存已停用')
+      isDirty.value = false
+    })
+
     // 监听表单任何变化
     watchEffect(() =&gt; {
       // 只要读了 form.value 的任何属性，任何变化都触发
       const snapshot = JSON.stringify(form.value)
       isDirty.value = true
-
-      // 注册清理（作用域停止时触发）
-      onScopeDispose(() =&gt; {
-        console.log('自动保存已停用')
-        isDirty.value = false
-      })
     })
   })
 }
@@ -28809,12 +28861,12 @@ const scope = effectScope()
 
 scope.run(() =&gt; {
   const current = getCurrentScope()
-  console.log(current === scope)  // true
-
-  // 没有 run 在 scope 里时
-  const outside = getCurrentScope()
-  console.log(outside)  // 组件内 → 组件级 scope；组件外 → undefined
+  console.log(current === scope)  // true：run() 内部的活动作用域就是 scope
 })
+
+// 在 run() 之外、组件之外调用，才是 undefined
+// （若在某个组件的 setup 里调用，返回的是该组件的 scope）
+console.log(getCurrentScope())  // undefined
 </code></pre></div>
 <blockquote class="quote-chat">
 <p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>getCurrentScope</code> 在写通用工具函数时有用——比如你想判断&rdquo;当前是否在某个 scope 内&rdquo;，来决定副作用注册到哪里。</p>
@@ -28834,6 +28886,7 @@ parentScope.stop()
 </code></pre></div>
 <p>用 <code>detached: true</code> 可以让子作用域独立：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">javascript</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-javascript">const parentScope = effectScope()
+let childScope
 
 parentScope.run(() =&gt; {
   // detached: true → 子作用域不受父作用域影响
@@ -29174,15 +29227,15 @@ export function useFetch(url) {
 1. 在 composable 顶层使用 <code>if</code> 语句发请求 —— composable 不应该在非响应式的条件中执行副作用，应该用 <code>watch</code> 监听 url 变化。
 2. 没有用 <code>onMounted</code> 或 <code>watch</code> 包裹 fetch —— fetch 会立即执行，不利于控制时机。
 3. 没有错误处理 —— 应加 <code>try/catch</code> 或 <code>.catch</code>，并暴露 <code>error</code> 状态。</p>
-<p>修正版本：</p>
+<p>修正版本（把参数约定为 ref，如 <code>useFetch(ref('/api/users'))</code>；若只需传普通字符串，封装一个 <code>load(url)</code> 函数直接调用即可，不必用 watch）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">import { ref, watch } from 'vue'
 
-export function useFetch(url) {
+export function useFetch(urlRef) {
   const data = ref(null)
   const loading = ref(false)
   const error = ref(null)
 
-  watch(() =&gt; url, async (newUrl) =&gt; {
+  watch(urlRef, async (newUrl) =&gt; {
     if (!newUrl) return
     loading.value = true
     error.value = null
@@ -29200,7 +29253,7 @@ export function useFetch(url) {
 }
 </code></pre></div>
 <p><strong>四、编程题</strong></p>
-<p><strong>15.</strong> <code>v-lazy</code> 参考实现：</p>
+<p><strong>17.</strong> <code>v-lazy</code> 参考实现：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">export const vLazy = {
   mounted(el, binding) {
     const observer = new IntersectionObserver(([entry]) =&gt; {
@@ -29217,7 +29270,7 @@ export function useFetch(url) {
   }
 }
 </code></pre></div>
-<p><strong>16.</strong> 参考架构：</p>
+<p><strong>18.</strong> 参考架构：</p>
 <div class="code-block mindmap-block"><div class="code-header"><span class="code-lang">text</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-text">SearchBox.vue
 ├── useSearch.js (composable)
 │   ├── keyword (ref)
@@ -29237,7 +29290,7 @@ export function useFetch(url) {
 - 第 3 题 C：computed 有缓存、methods 没有——记住"派生值优先 computed"，能少写一半 watch；
 - 第 4 题 C：provide/inject 只在组件树内生效，跨路由共享是 Pinia 的职责（第 8 章正面展开）；
 - 第 5 题 B：`vFocus` → `v-focus` 是 Vue 的模板命名约定，忘了它指令就"没挂上"；
-- 第 14 题：顶层 `if` 里发请求、不用 watch 控制时机、不处理错误——这三点就是初级 composable 最常见的翻车组合。
+- 第 16 题：顶层 `if` 里发请求、不用 watch 控制时机、不处理错误——这三点就是初级 composable 最常见的翻车组合。
 把每题答案当成"避坑清单"记下，第 8 章写状态管理时能少踩一半坑。
 
 </details>
@@ -29275,14 +29328,14 @@ export function useFetch(url) {
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 7.6 / 7.7 / 3.6 对应小节。</p>
 </blockquote>
 <h3>Step 1：把课堂写过的持久化 composable 拿进项目</h3>
-<p>新建 <code>src/composables/useLocalStorage.js</code>，直接复用你在 7.7 手敲过的实现（<code>localStorage</code> 读取初始化 + <code>watch(..., { deep: true })</code> 自动回写）。检查点：调用 <code>const n = useLocalStorage('notes', [])</code> 后刷新页面数组不丢。</p>
+<p>新建 <code>src/composables/useLocalStorage.js</code>，直接复用你在 7.7 手敲过的实现（<code>localStorage</code> 读取初始化 + <code>watch(..., { deep: true })</code> 自动回写）。成品里为配合&rdquo;写盘也防抖&rdquo;，额外加了 <code>snapshot</code> 中间层和 <code>delay</code> 参数（默认 300ms），思路仍是 7.7 那一套，下面会完整展开。检查点：调用 <code>const n = useLocalStorage('campus-notes', [])</code> 后刷新页面数组不丢。</p>
 <h3>Step 2：把&rdquo;笔记业务&rdquo;抽成 <code>useNotes</code></h3>
 <p>真正体现 7.6 组合式设计：一个 composable 管一块完整逻辑，内部只依赖上一步的 <code>useLocalStorage</code>：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// composables/useNotes.js
 import { useLocalStorage } from './useLocalStorage'
 
 export function useNotes() {
-  const notes = useLocalStorage('campus-notes', [])
+  const notes = useLocalStorage('campus-notes', [], 300)
   const addNote = () =&gt; { /* 生成 id + 空笔记，push 进 notes.value */ }
   const removeNote = (id) =&gt; { /* 用 filter 生成新数组替换（回顾 3.3 的数组更新姿势） */ }
   const updateNote = (id, patch) =&gt; { /* map 出新数组，合并 patch */ }
@@ -29293,7 +29346,7 @@ export function useNotes() {
 <p>锚点检查：组件里 <code>const { notes, addNote, removeNote, updateNote } = useNotes()</code> 后，模板能直接 <code>v-for</code> 出列表——&ldquo;存&rdquo;这件事已经被 composable 藏起来了。</p>
 </blockquote>
 <h3>Step 3：搜索过滤——<code>useDebounce</code> + <code>computed</code></h3>
-<p>搜索不该每敲一个字符都过滤（以后接后端就是每敲一个字符发请求）。用 7.7 的 <code>useDebounce</code> 包一层：</p>
+<p>搜索不该每敲一个字符都过滤（以后接后端就是每敲一个字符发请求）。用 7.7 的 <code>useDebounce</code> 包一层（下面统一按成品默认 <strong>300ms</strong> 演示，写盘防抖也是这个值；成品里通过 <code>useNotes</code> 的参数传给两个 composable）：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const keyword = ref('')
 const debouncedKeyword = useDebounce(keyword, 300)   // 停笔 300ms 后才更新
 
@@ -29923,7 +29976,7 @@ const totalCount = computed(() =&gt; notes.value.length)
 | 把 `useNotes` 里的 `filteredNotes` 从 `computed` 改成 `const filteredNotes = notes.value.filter(...)` | 搜索**彻底失灵**，而且列表永远是空的——`computed` 一变就重算，`const` 只在创建时算一次 | 7.6 composable 边界 |
 
 <details>
-<summary>💬 老师备注：这个成品里有三处"故意的非标准写法"，值得你找出来</summary>
+<summary>💬 老师备注：这个成品里有四处"故意的非标准写法"，值得你找出来</summary>
 
 **① `useLocalStorage` 内部复用了 `useDebounce`——这就是"逻辑复用"。**
 本章标题是"组合式API与代码复用"，而复用的关键**不在于把代码抽成函数，而在于抽出来的东西能不能被别人直接拿去用**。这里 `useLocalStorage` 没有自己再写一遍 `setTimeout` + `clearTimeout`，而是直接 `import { useDebounce } from './useDebounce'`，把"防抖"这件事完全外包出去了。
@@ -30810,7 +30863,7 @@ console.log('当前用户 ID：', route.params.id)
 &lt;/template&gt;
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>route.params</code> 里的值都是<strong>字符串</strong>。<code>/user/123</code> 拿到的是 <code>"123"</code>（字符串），不是数字 123。需要数字时记得 <code>Number(route.params.id)</code> 或者用 Props 传参自动转换。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>route.params</code> 里的值都是<strong>字符串</strong>。<code>/user/123</code> 拿到的是 <code>"123"</code>（字符串），不是数字 123。需要数字时记得 <code>Number(route.params.id)</code>；<code>props: true</code> 也只是把字符串原样传成 prop，<strong>不会自动转数字</strong>，要转换得用函数形式 <code>props: (route) =&gt; ({ id: Number(route.params.id) })</code>（见下文 4.3）。</p>
 </blockquote>
 <hr>
 <h2 id="sec-08-08.3-动态路由匹配-h2-5">🔑 三、query 查询参数</h2>
@@ -30929,7 +30982,7 @@ if (Number(route.params.id) === 1) { ... } // ✅
 <li><strong>动态段语法</strong>：<code>path: '/users/:id'</code>，<code>/users/1001</code>、<code>/users/1002</code> 都命中同一条路由</li>
 <li><strong>取参数</strong>：<code>route.params.id</code>；不同 id 复用同一组件，别忘了在 <code>watch</code> 里监听 <code>params</code> 变化刷新数据</li>
 <li><strong>404 兜底</strong>：<code>path: '/:pathMatch(.*)*'</code> 捕获一切未匹配路径，渲染 NotFound 组件</li>
-<li><strong>props 解耦</strong>：<code>:props: true</code> 把 params 作为 props 传给组件，组件不再依赖 <code>$route</code>，更好测试复用</li>
+<li><strong>props 解耦</strong>：<code>props: true</code> 把 params 作为 props 传给组件（仍是字符串），组件不再依赖 <code>$route</code>，更好测试复用</li>
 <li><strong>可省略 params 语义</strong>：正则/可选段按需使用，别一上来就把路由写复杂</li>
 </ul>
 <blockquote>
@@ -31217,6 +31270,8 @@ router.push({ name: 'user-posts', params: { id: 123 } })
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+// useRouter() 是 Vue Router 提供的组合式 API，用来拿到路由器实例
+// （相当于选项式 API 里的 this.$router），必须在 setup 顶层同步调用
 const router = useRouter()
 const username = ref('')
 const password = ref('')
@@ -31445,8 +31500,8 @@ console.log(route.path)  // '/dashboard'
 │   ├── onBeforeRouteUpdate：路由参数变化时触发
 │   └── beforeRouteEnter（选项式 API）
 └── 守卫的返回值
-    ├── false / undefined：取消导航
-    ├── true / 不返回：放行
+    ├── false：取消导航
+    ├── true / 不返回（undefined）：放行
     └── 返回路径字符串：重定向
 </code></pre></div>
 <p>路由能跳了、参数能传了，但你先别急着欢呼。想想真实项目最常遇到的场景：用户没登录，手抖输入了 <code>/admin</code> 的网址，页面居然直接进去了？下单页、后台页全都裸奔可不行。这节讲导航守卫——在路由跳转的必经之路上设卡检查，拦住没资格的人。</p>
@@ -31671,7 +31726,7 @@ router.beforeEach((to, from) =&gt; {
 <li><strong>写法纪律</strong>：<strong>Vue Router 4 起官方推荐用返回值代替 <code>next()</code></strong>；<code>next()</code> 在 Vue Router 5 中<strong>仍然受支持</strong>（官方文档标注为&rdquo;可选的第三个参数&rdquo;），只是不再是首选。<strong>两种写法不要混用</strong>——同一个守卫里既 <code>next()</code> 又 <code>return</code> 会导致导航被处理两次</li>
 </ul>
 <blockquote>
-<p>🧊 <strong>冷知识</strong>：守卫的执行顺序是固定的：<strong>全局 beforeEach → 路由独享 beforeEnter → 组件内 onBeforeRouteUpdate / beforeRouteEnter → 全局 beforeResolve → 导航确认 → 全局 afterEach</strong>。想给页面加&rdquo;标题更新&rdquo;就放 afterEach（导航已确定），想加&rdquo;权限校验&rdquo;就放 beforeEach（最早、最前置）。顺序记牢，写守卫心里有谱。</p>
+<p>🧊 <strong>冷知识</strong>：守卫的执行顺序与上面「六、完整的导航解析流程」一致：<strong>失活组件 <code>onBeforeRouteLeave</code> → 全局 <code>beforeEach</code> → 复用组件 <code>onBeforeRouteUpdate</code> → 路由独享 <code>beforeEnter</code> → 解析异步组件 → 激活组件 <code>beforeRouteEnter</code>（选项式）→ 全局 <code>beforeResolve</code> → 导航确认 → 全局 <code>afterEach</code></strong>。想给页面加&rdquo;标题更新&rdquo;就放 afterEach（导航已确定），想加&rdquo;权限校验&rdquo;就放 beforeEach（最早、最前置）。顺序记牢，写守卫心里有谱。</p>
 </blockquote>
 <details><summary>🔍 想深究再看：为什么官方推荐用返回值而不是 next()？</summary>
 
@@ -31767,8 +31822,8 @@ Vue Router **4** 起改用**返回值说话**：返回 `true` / 不返回 = 放�
 </tr>
 <tr>
 <td><code>actions</code></td>
-<td><strong>没有对应物</strong></td>
-<td>Pinia 里同步异步都是 action，但不用&rdquo;action 才能异步&rdquo;的约定</td>
+<td><code>actions</code>（Option Store）/ 直接写函数（Setup Store）</td>
+<td>Pinia 里同步异步都写成普通函数，不再区分 mutation / action</td>
 </tr>
 <tr>
 <td><code>module</code> / <code>namespaced</code></td>
@@ -31809,7 +31864,8 @@ this.$store.commit('increment')    // 调 mutation
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ── Pinia 新写法（同样的功能）──
 export const useCounterStore = defineStore('counter', () =&gt; {
   const count = ref(0)
-  async function fetchData() {                 // 异步：直接写函数，没有 action/mutation 之分
+  const data = ref(null)
+  async function fetchData() {                 // 异步：这个函数本身就是 action，不再区分 mutation / action
     const res = await api.get()
     data.value = res
   }
@@ -31927,7 +31983,7 @@ counter.fetchData()                      // 直接调，不用 dispatch
 │   ├── 完美 TypeScript 支持
 │   └── 天然模块化（每个 store 独立）
 ├── 安装和配置
-│   ├── npm install pinia
+│   ├── npm install pinia @vue/devtools-api（pinia 4 需带上 peer 依赖）
 │   └── app.use(createPinia())
 ├── 两种 Store 写法
 │   ├── Option Store：类似 Vuex + Options API 风格
@@ -31942,7 +31998,7 @@ counter.fetchData()                      // 直接调，不用 dispatch
     └── 没有嵌套模块，每个 store 独立文件
 </code></pre></div>
 <p><img width="720" height="310" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iMzEwIiB2aWV3Qm94PSIwIDAgNzIwIDMxMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjMxMCIgZmlsbD0iI2ZhZmFmYSIvPjx0ZXh0IHg9IjM2MCIgeT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiBmb250LXNpemU9IjE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5WdWV4IHZzIFBpbmlh77yaVnVlIOeKtuaAgeeuoeeQhueahOi/m+WMljwvdGV4dD48cmVjdCB4PSIyMCIgeT0iNTAiIHdpZHRoPSIzMzAiIGhlaWdodD0iMjQwIiBmaWxsPSIjZmZmNWY1IiBzdHJva2U9IiNlMDMxMzEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjE4NSIgeT0iNzUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTAzMTMxIiBmb250LXNpemU9IjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5WdWV4IDTvvIjml6fvvIk8L3RleHQ+PHRleHQgeD0iMTg1IiB5PSIxMDUiICBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zdGF0ZSAvIG11dGF0aW9ucyAvIGFjdGlvbnMgLyBnZXR0ZXJzPC90ZXh0Pjx0ZXh0IHg9IjE4NSIgeT0iMTM1IiAgZmlsbD0iI2M5MmEyYSIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+57mB55CQ77ya5L+u5pS5IHN0YXRlIOW/hemhu+mAmui/hyBtdXRhdGlvbjwvdGV4dD48dGV4dCB4PSIxODUiIHk9IjE2MCIgIGZpbGw9IiNjOTJhMmEiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm1vZHVsZSDltYzlpZfvvIxUeXBlU2NyaXB0IOexu+Wei+aOqOWvvOW3rjwvdGV4dD48dGV4dCB4PSIxODUiIHk9IjE5NSIgIGZpbGw9IiNjOTJhMmEiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWkp+mHj+aooeadv+S7o+eggTwvdGV4dD48dGV4dCB4PSIxODUiIHk9IjIzMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNlMDMxMzEiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuS7jeWcqCBWdWUgMiDnlJ/mgIHlub/ms5vkvb/nlKg8L3RleHQ+PHRleHQgeD0iMTg1IiB5PSIyNjAiICBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mlofku7blpJrvvJpzdGF0ZS5qcyAvIG11dGF0aW9ucy5qcyAvIC4uLjwvdGV4dD48cmVjdCB4PSIzNzAiIHk9IjUwIiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iI2YwZjllOCIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI1MzUiIHk9Ijc1IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UGluaWHvvIjmlrDvvIzlrpjmlrnmjqjojZDvvIk8L3RleHQ+PHRleHQgeD0iNTM1IiB5PSIxMDUiICBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5kZWZpbmVTdG9yZSgpIOKGkiBzdGF0ZSAvIGdldHRlcnMgLyBhY3Rpb25zPC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMTM1IiAgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+566A5rSB77ya55u05o6l6LWL5YC85L+u5pS5IHN0YXRlPC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMTYwIiAgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5a6M576OIFR5cGVTY3JpcHQg5pSv5oyBPC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMTk1IiAgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pegIG11dGF0aW9ucyAvIOaXoCBtb2R1bGUg5bWM5aWXPC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMjMwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VnVlIDMg5a6Y5pa55o6o6I2Q54q25oCB566h55CG5bqTPC90ZXh0Pjx0ZXh0IHg9IjUzNSIgeT0iMjYwIiAgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pSv5oyBIERldlRvb2xzIC8gU1NSIC8g5o+S5Lu257O757ufPC90ZXh0Pjwvc3ZnPg==" alt="Vuex vs Pinia 对比"></p>
-<p>上节把 Vuex 的 state / getter / mutation / action 一套学下来，你是不是已经有点手酸：改个数字还要 commit、dispatch 绕一大圈？Vue 官方也嫌它繁琐，直接推了接班人 Pinia——没有 mutation、不用 dispatch，改 state 就像改普通变量。这节就看这位「新一代」到底新在哪。</p>
+<p>上节我们对照 Vuex 的 state / getter / mutation / action 做了选型说明，你是不是已经有点手酸：改个数字还要 commit、dispatch 绕一大圈？Vue 官方也嫌它繁琐，直接推了接班人 Pinia——没有 mutation、不用 dispatch，改 state 就像改普通变量。这节就看这位「新一代」到底新在哪。</p>
 <blockquote>
 <p>🎯 <strong>类比一下：Vuex → Pinia ≈ 老式柜台办事 → 自助服务大厅</strong>
 Vuex 像老式柜台：办任何事（改数据）都要先填单（commit）再叫号（dispatch），流程规范但繁琐；Pinia 像自助大厅：直接动手办（改 state 如改变量），该有的流程（响应式、devtools 追踪）后台自动帮你记录。事情一样能办，体感天差地别。</p>
@@ -32517,11 +32573,11 @@ export const useUserStore = defineStore('user', () =&gt; {
 <li><strong>扩展性好</strong>：优惠券、地址、订单历史都能按同一模式加 store，不互相纠缠</li>
 </ul>
 <blockquote>
-<p>🧊 <strong>冷知识</strong>：<code>$patch({ count: 2, name: 'x' })</code> 是 Pinia 给 store 的内置方法，可以<strong>一次改多个 state 字段</strong>（比逐个赋值省事，而且只触发一次更新）。⚠️ <code>$reset()</code> <strong>只有 Option Store 内置，Setup Store 无内置 <code>$reset</code>，需自己定义</strong>（上面 user store 第 265 行手写的 <code>$reset</code> 就是）。在&rdquo;清空购物车&rdquo;&ldquo;重置筛选条件&rdquo;这类场景尤其好用：老代码里你多半会看到&rdquo;清空购物车 = 逐个字段赋初始值&rdquo;，自己定义一个 <code>$reset()</code> 就能一行搞定。</p>
+<p>🧊 <strong>冷知识</strong>：<code>$patch({ count: 2, name: 'x' })</code> 是 Pinia 给 store 的内置方法，可以<strong>一次改多个 state 字段</strong>（比逐个赋值省事，而且只触发一次更新）。⚠️ <code>$reset()</code> <strong>只有 Option Store 内置，Setup Store 无内置 <code>$reset</code>，需自己定义</strong>（上面 user store 里手写的 <code>$reset</code> 就是）。在&rdquo;清空购物车&rdquo;&ldquo;重置筛选条件&rdquo;这类场景尤其好用：老代码里你多半会看到&rdquo;清空购物车 = 逐个字段赋初始值&rdquo;，自己定义一个 <code>$reset()</code> 就能一行搞定。</p>
 </blockquote>
 <details><summary>🔍 想深究再看：跨 store 为什么"惰性调用"能防循环依赖？</summary>
 
-如果 `cart.js` 在**模块顶层** `import { useProductStore }`，而 `product.js` 也在顶层 import 了 `useCartStore`，两个模块还没初始化完就互相引用对方——变量是 `undefined`，一调用就崩（循环依赖）。解法是**把调用挪进函数内部**：`cart.js` 的 getter/action 执行时再去 `useProductStore()`。这时两个模块都已加载完毕，依赖关系从"模块加载期"推迟到"运行期"，自然安全。Pinia 官方文档也明确建议：跨 store 调用一律在 action / getter 内进行。
+如果 `cart.js` 在**模块顶层**就立即调用 `const productStore = useProductStore()`，而 `product.js` 也在顶层立即调用 `const cartStore = useCartStore()`，两个模块还没初始化完就互相取 store，要么拿到未初始化完成的值，要么 Pinia 还没安装（报 "getActivePinia() was called but there was no active Pinia"）。注意：**仅仅在顶层 `import` 函数本身并不可怕，危险的是在模块顶层立即调用 `useXxxStore()`**。解法是**把调用挪进 getter / action 内部**：执行时两个模块和 pinia 实例都已就绪，依赖关系从"模块加载期"推迟到"运行期"，自然安全。Pinia 官方文档也明确建议：跨 store 调用一律在 action / getter 内进行。
 
 </details>
 
@@ -32563,7 +32619,7 @@ export const useUserStore = defineStore('user', () =&gt; {
     ├── localStorage 存敏感信息
     └── store 之间循环依赖
 </code></pre></div>
-<p>上节的 store 设计好了：user 管登录、cart 管购物车、product 管商品。可写完你会发现一个巨尴尬的事——辛辛苦苦加进购物车的商品，按一下 F5 刷新全没了。状态全在内存里，页面一重载就归零。这节实战第二步：把购物车渲染出来，再用 localStorage 让它「刷新也不丢」。</p>
+<p>上节的 store 设计好了：user 管收货信息、cart 管购物车、product 管商品。可写完你会发现一个巨尴尬的事——辛辛苦苦加进购物车的商品，按一下 F5 刷新全没了。状态全在内存里，页面一重载就归零。这节实战第二步：把购物车渲染出来，再用 localStorage 让它「刷新也不丢」。</p>
 <blockquote>
 <p>🎯 <strong>类比一下：localStorage 持久化 ≈ 购物车的&rdquo;云端购物袋&rdquo;</strong>
 内存里的状态像&rdquo;现场拎着的购物袋&rdquo;——换一家店（刷新页面）就清零；localStorage 像&rdquo;寄存柜&rdquo;——先把袋子存起来，回来（刷新）再取出来，东西原样还在。购物车要跨刷新存活，就必须在&rdquo;放进去&rdquo;时寄存一份（watch 同步写 localStorage）。</p>
@@ -32814,7 +32870,7 @@ const cartDetail = computed(() =&gt; {
 })
 </code></pre></div>
 <h3>陷阱 2：localStorage 存储敏感信息</h3>
-<p>购物车数据存 localStorage 没问题，但不要把用户密码、手机号、token 存进去（不安全）。敏感信息不要持久化到浏览器存储——localStorage 和 sessionStorage 都不安全，前者关掉浏览器还在，后者关标签页才清，都别放密码和 token。</p>
+<p>购物车数据存 localStorage 没问题，但<strong>密码绝不能存</strong>，手机号等个人信息也尽量别落本地；token 虽有 XSS 风险，但本书课程项目为求直观仍沿用 <code>localStorage</code> 存 token 的写法（见 8.6、8.11 与 12.6），生产项目更推荐 <code>HttpOnly</code> Cookie。</p>
 <h3>陷阱 3：store 之间形成循环依赖</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ cart.js import product.js，product.js 又 import cart.js
 // 这会导致初始化时的循环引用问题
@@ -32827,7 +32883,7 @@ const cartDetail = computed(() =&gt; {
 <li><strong>组件接入 store</strong>：<code>useCartStore()</code> 后直接用 state/getters，展示数据用 <code>storeToRefs</code> 解构保住响应</li>
 <li><strong>操作收敛</strong>：改购物车、算总价都写在 store 的 action/getter 里，组件只负责调用和渲染</li>
 <li><strong>持久化思路</strong>：state 变化时把数据同步进 <code>localStorage</code>，应用启动时读回来初始化</li>
-<li><strong>敏感信息别放 localStorage</strong>：token/密码要放更安全的存储，持久化只适合非敏感偏好和缓存</li>
+<li><strong>敏感信息别乱放 localStorage</strong>：密码绝不落浏览器存储；token 生产环境优先 HttpOnly Cookie，本书课程项目为直观暂用 localStorage（见 12.6），持久化只适合非敏感偏好和缓存</li>
 <li><strong>防循环依赖</strong>：store 之间协作保持单向引用（如 cart 读 product），别两个 store 互相 import</li>
 </ul>
 <blockquote>
@@ -32835,7 +32891,7 @@ const cartDetail = computed(() =&gt; {
 </blockquote>
 <details><summary>🔍 想深究再看：为什么"敏感信息别放 localStorage"？</summary>
 
-localStorage 的数据以**明文**存在浏览器本地，任何能执行 JS 的脚本（包括 XSS 攻击注入的脚本）都能直接 `localStorage.getItem('token')` 读走。密码、完整手机号、token 一旦被盗，攻击者就能冒充你操作。更稳妥的做法：token 放 HttpOnly Cookie（JS 读不到，靠浏览器自动携带）；敏感业务数据保持"服务端持有、接口按需返回"。这是安全 101，也是面试官最爱问的"token 存哪？"。
+localStorage 的数据以**明文**存在浏览器本地，任何能执行 JS 的脚本（包括 XSS 攻击注入的脚本）都能直接 `localStorage.getItem('token')` 读走。密码、完整手机号、token 一旦被盗，攻击者就能冒充你操作。更稳妥的生产做法是 token 放 HttpOnly Cookie（JS 读不到，XSS 偷不走，但要额外防 CSRF）；敏感业务数据保持"服务端持有、接口按需返回"。本书课程项目为了便于观察登录态，仍按 12.6 的写法把 token 存 localStorage——这是**教学取舍，不是生产最佳实践**。这是安全 101，也是面试官最爱问的"token 存哪？"。
 
 </details>
 
@@ -32944,10 +33000,10 @@ const router = createRouter({
   ]
 })
 
-// 全局守卫：Pinia store 必须在 router 安装之后才能用
+// 全局守卫：main.js 里必须先 app.use(pinia) 再 app.use(router)，
+// 守卫执行时才能拿到 pinia 实例
 router.beforeEach((to, from) =&gt; {
-  // ⚠️ 注意：这里 useAuthStore() 必须在 app.use(pinia) 之后调用
-  // 因此 beforeEach 中的 Pinia 调用是安全的
+  // 在 app.use(pinia) 之后调用 useAuthStore() 才是安全的
   const auth = useAuthStore()
 
   // 需要登录但未登录 → 踢到登录页
@@ -33305,12 +33361,12 @@ router.beforeEach((to, from) =&gt; {
 <tr>
 <td>10</td>
 <td>❌ 错误</td>
-<td>在 getter 或 action 里<strong>完全可以</strong>直接 <code>useXxxStore()</code> 访问别的 store，Pinia 支持跨 store 引用（本章第 3 题讲 Setup Store 时用的 <code>useCartStore()</code> 就是这么写的）。<br>唯一注意点是<strong>注册时机</strong>：被依赖的那个 store 必须先被创建过（已 <code>useStore()</code> 过），否则会报&rdquo;没有活动的 Pinia 实例&rdquo;。实际开发中在 getter/action 内部调用都是安全的</td>
+<td>在 getter 或 action 里<strong>完全可以</strong>直接 <code>useXxxStore()</code> 访问别的 store，Pinia 支持跨 store 引用（8.9 节 <code>cart</code> store 里调用 <code>useProductStore()</code> 就是这么写的）。<br>唯一注意点是 <strong><code>app.use(pinia)</code> 必须先执行</strong>，否则会报&rdquo;没有活动的 Pinia 实例&rdquo;；pinia 装好后，任何 store 都能按需创建，不需要提前 <code>useStore()</code> 过</td>
 </tr>
 <tr>
 <td>11</td>
 <td>✅ 正确</td>
-<td>Vue Router 4 起（Router 5 同样如此）<code>router.push</code> 返回一个 Promise：导航完成后 resolve，被守卫拦截或取消时 <strong>reject</strong>。<br>所以 <code>await router.push('/home')</code> 之后的代码<strong>确定已经在新页面就绪后</strong>执行。<br>⚠️ 想跳过去就得把异常吞掉——<code>try { await router.push(...) } catch {}</code>——否则&rdquo;用户没登录被守卫踢回登录页&rdquo;这种<strong>预期内</strong>的拦截会抛出未捕获的 rejection</td>
+<td>Vue Router 4 起（Router 5 同样如此）<code>router.push</code> 返回一个 Promise：导航完成后 resolve，<code>await</code> 后面的代码才会执行。<br>⚠️ <strong>注意别把&rdquo;拦截&rdquo;当成 reject</strong>：被守卫返回 <code>false</code> 或重定向时，Promise 依然 <strong>resolve</strong>，只是结果是一个 <code>NavigationFailure</code> 对象（可通过 <code>isNavigationFailure</code> 判断）；只有守卫里抛出未捕获异常才会 reject。所以 <code>await router.push(...)</code> 之后如果想确认&rdquo;真的到了目标页&rdquo;，最好检查返回值，而不是一律假定跳转成功</td>
 </tr>
 </tbody>
 </table></div>
@@ -34469,7 +34525,7 @@ import { RouterLink } from 'vue-router'
     └── 前后端分离 = 前端管页面，后端管数据，HTTP API 搭桥
 </code></pre></div>
 <p><img width="720" height="310" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iMzEwIiB2aWV3Qm94PSIwIDAgNzIwIDMxMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjMxMCIgZmlsbD0iI2ZhZmFmYSIvPjx0ZXh0IHg9IjM2MCIgeT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiBmb250LXNpemU9IjE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7liY3lkI7nq6/liIbnprvmnrbmnoTvvJrmtY/op4jlmagg4oaUIEFQSSDmnI3liqHlmagg4oaUIOaVsOaNruW6kzwvdGV4dD48cmVjdCB4PSIyMCIgeT0iNTUiIHdpZHRoPSIxODAiIGhlaWdodD0iNjAiIGZpbGw9IiNlN2YzZmYiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMTEwIiB5PSI4MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPua1j+iniOWZqDwvdGV4dD48dGV4dCB4PSIxMTAiIHk9IjEwNSIgIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlZ1ZSDlupTnlKg8L3RleHQ+PHRleHQgeD0iMTQ1IiB5PSIxNDAiICBmaWxsPSIjODY4ZTk2IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5IVFRQPC90ZXh0PjxsaW5lIHgxPSIyMDAiIHkxPSIxMzAiIHgyPSIyNTAiIHkyPSIxMzAiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2FycikiLz48dGV4dCB4PSIxNDUiIHk9IjIwMCIgIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iMTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkpTT048L3RleHQ+PGxpbmUgeDE9IjI1MCIgeTE9IjE5MCIgeDI9IjIwMCIgeTI9IjE5MCIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyTCkiLz48ZGVmcz48bWFya2VyIGlkPSJhcnIiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNMCwwIEwxMCw1IEwwLDEwIiBmaWxsPSIjMTk3MWMyIi8+PC9tYXJrZXI+PG1hcmtlciBpZD0iYXJyTCIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8iPjxwYXRoIGQ9Ik0xMCwwIEwwLDUgTDEwLDEwIiBmaWxsPSIjMmY5ZTQ0Ii8+PC9tYXJrZXI+PC9kZWZzPjxyZWN0IHg9IjI3MCIgeT0iNTUiIHdpZHRoPSIyMDAiIGhlaWdodD0iNjAiIGZpbGw9IiNmMGY5ZTgiIHN0cm9rZT0iIzJmOWU0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMzcwIiB5PSI4MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFQSSDmnI3liqHlmag8L3RleHQ+PHRleHQgeD0iMzcwIiB5PSIxMDUiICBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Ob2RlL0phdmEvUHl0aG9uPC90ZXh0Pjx0ZXh0IHg9IjQyMCIgeT0iMTQwIiAgZmlsbD0iIzg2OGU5NiIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U1FMPC90ZXh0PjxsaW5lIHgxPSI0NzAiIHkxPSIxMzAiIHgyPSI1MjAiIHkyPSIxMzAiIHN0cm9rZT0iIzJmOWU0NCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3QgeD0iNTMwIiB5PSI1NSIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI2MCIgZmlsbD0iI2ZmZjRlNiIgc3Ryb2tlPSIjZTg1OTBjIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI2MTUiIHk9IjgwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2U4NTkwYyIgZm9udC1zaXplPSIxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pWw5o2u5bqTPC90ZXh0Pjx0ZXh0IHg9IjYxNSIgeT0iMTA1IiAgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TXlTUUwvUG9zdGdyZVNRTDwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMTkwIiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjEwNSIgZmlsbD0iI2Y4ZjlmYSIgc3Ryb2tlPSIjZGVlMmU2IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIzNjAiIHk9IjIxNSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM0OTUwNTciIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkF4aW9zIOivt+axgi/lk43lupTmi6bmiKrlmajmtYHnqIs8L3RleHQ+PHJlY3QgeD0iNTAiIHk9IjIzNSIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMTk3MWMyIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIxMjUiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuivt+axguaLpuaIquWZqDwvdGV4dD48dGV4dCB4PSIyMjAiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKGkjwvdGV4dD48cmVjdCB4PSIyNTAiIHk9IjIzNSIgd2lkdGg9IjExMCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMmY5ZTQ0IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSIzMDUiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWPkemAgeivt+axgjwvdGV4dD48dGV4dCB4PSIzODAiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKGkjwvdGV4dD48cmVjdCB4PSI0MTAiIHk9IjIzNSIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZTg1OTBjIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI0ODUiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNlODU5MGMiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuWTjeW6lOaLpuaIquWZqDwvdGV4dD48dGV4dCB4PSI2MDUiIHk9IjI2MCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM4NjhlOTYiIGZvbnQtc2l6ZT0iMTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKGkjwvdGV4dD48cmVjdCB4PSI2MzAiIHk9IjIzNSIgd2lkdGg9IjcwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMyZjllNDQiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjY2NSIgeT0iMjYwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+57uE5Lu2PC90ZXh0Pjwvc3ZnPg==" alt="前后端分离架构与 Axios 拦截器流程"></p>
-<p>是不是有个疑问憋了很久：前面 9 章你页面里跑的都是自己写死的假数据，可真实 App 一打开，商品价格、用户头像、订单状态从哪来？总不能靠程序员半夜爬起来改代码。这节先把「前后端怎么通信」这层窗户纸捅破：HTTP 怎么聊、API 长什么样、Vue 项目为什么天生适合前后端分离——搞懂这些，后面发请求才有底气。</p>
+<p>是不是有个疑问憋了很久：前面 8 章你页面里跑的都是自己写死的假数据，可真实 App 一打开，商品价格、用户头像、订单状态从哪来？总不能靠程序员半夜爬起来改代码。这节先把「前后端怎么通信」这层窗户纸捅破：HTTP 怎么聊、API 长什么样、Vue 项目为什么天生适合前后端分离——搞懂这些，后面发请求才有底气。</p>
 <blockquote>
 <p>🎯 <strong>类比一下：前后端分离 ≈ 饭店的&rdquo;后厨&rdquo;和&rdquo;前厅&rdquo;</strong>
 传统模式像&rdquo;家庭小馆&rdquo;：后厨（后端）边做菜边端菜，客人（浏览器）每点一次菜就得重做一桌；分离模式像大饭店：前厅（前端）只管点菜、摆盘，后厨（后端）只出菜（JSON 数据），中间靠&rdquo;传菜口&rdquo;（HTTP API）沟通。前厅想改菜单样式，不用惊动后厨——这就是&rdquo;各干各的&rdquo;。</p>
@@ -34614,6 +34670,8 @@ from origin 'http://localhost:5173' has been blocked by CORS policy
 </code></pre></div>
 <p><strong>解决办法</strong>：后端加 CORS 头，或者开发阶段用 Vite 的代理配置：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// vite.config.js
+import { defineConfig } from 'vite'
+
 export default defineConfig({
   server: {
     proxy: {
@@ -35396,6 +35454,9 @@ GET 像&rdquo;查房态&rdquo;（只读不改）；POST 像&rdquo;办理入住&r
 </tr>
 </tbody>
 </table></div>
+<blockquote>
+<p>📖 <strong>名词先解释：幂等性</strong>——同一个请求发一次和连发多次，对服务端数据的<strong>最终影响相同</strong>，就叫幂等。GET 只是查询、不改动数据，所以幂等；POST 会新增资源，连发两次就创建两条，所以不幂等。这是 HTTP 协议里设计重试、缓存策略时的重要概念，9.6 讲重试时还会用到。</p>
+</blockquote>
 <hr>
 <h2 id="sec-09-09.4-POST请求实战-h2-4">💡 二、实战：发布新文章</h2>
 <p>做一个&rdquo;写文章&rdquo;的表单，提交后把文章加到列表里。</p>
@@ -36009,10 +36070,19 @@ try {
 <p><img width="720" height="560" loading="lazy" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MjAiIGhlaWdodD0iNTYwIiB2aWV3Qm94PSIwIDAgNzIwIDU2MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSxQaW5nRmFuZyBTQyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjU2MCIgZmlsbD0iI2ZhZmFmYSIvPjx0ZXh0IHg9IjM2MCIgeT0iMzAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiBmb250LXNpemU9IjE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7plJnor6/liIbnsbvlpITnkIbmoJHvvJrlhYjnnIsgZXJyb3IucmVzcG9uc2XvvIzlho3nnIvnirbmgIHnoIE8L3RleHQ+PCEtLSBjYXRjaCAtLT48cmVjdCB4PSIyNTUiIHk9IjQ4IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjZjFmM2Y1IiBzdHJva2U9IiNhZGI1YmQiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjM2MCIgeT0iNjYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5jYXRjaCAoZXJyKTwvdGV4dD48dGV4dCB4PSIzNjAiIHk9IjgyIiBmb250LXNpemU9IjExIiBmaWxsPSIjODY4ZTk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mjZXojrfliLDplJnor6/lr7nosaE8L3RleHQ+PGxpbmUgeDE9IjM2MCIgeTE9Ijg4IiB4Mj0iMzYwIiB5Mj0iOTgiIHN0cm9rZT0iI2FkYjViZCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cG9seWdvbiBwb2ludHM9IjM2MCwxMDQgMzUzLDkzIDM2Nyw5MyIgZmlsbD0iI2FkYjViZCIvPjwhLS0g5Yik5patIC0tPjxyZWN0IHg9IjI0NSIgeT0iMTA0IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjQ4IiBmaWxsPSIjZTdmM2ZmIiBzdHJva2U9IiMxOTcxYzIiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjM2MCIgeT0iMTI0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzE5NzFjMiIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZXJyb3IucmVzcG9uc2Ug5a2Y5Zyo5ZCX77yfPC90ZXh0Pjx0ZXh0IHg9IjM2MCIgeT0iMTQyIiBmb250LXNpemU9IjExIiBmaWxsPSIjODY4ZTk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mnI3liqHlmajliLDlupXmnInmsqHmnInlm57or508L3RleHQ+PCEtLSDliIblj4nnur8gLS0+PGxpbmUgeDE9IjM2MCIgeTE9IjE1MiIgeDI9IjM2MCIgeTI9IjE3MCIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSIxNzIiIHkxPSIxNzAiIHgyPSI1NDciIHkyPSIxNzAiIHN0cm9rZT0iI2FkYjViZCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48bGluZSB4MT0iMTcyIiB5MT0iMTcwIiB4Mj0iMTcyIiB5Mj0iMTkwIiBzdHJva2U9IiNhZGI1YmQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGxpbmUgeDE9IjU0NyIgeTE9IjE3MCIgeDI9IjU0NyIgeTI9IjE5MCIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjE4NiIgeT0iMTgyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7mnIk8L3RleHQ+PHRleHQgeD0iNTU4IiB5PSIxODIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTg1OTBjIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuaXoDwvdGV4dD48IS0tIOS4pOS4quWIhuaUryAtLT48cmVjdCB4PSIyMCIgeT0iMTkwIiB3aWR0aD0iMzA1IiBoZWlnaHQ9IjUwIiBmaWxsPSIjZjBmOWU4IiBzdHJva2U9IiMyZjllNDQiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjE3MiIgeT0iMjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzJmOWU0NCIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pyJIGVycm9yLnJlc3BvbnNlPC90ZXh0Pjx0ZXh0IHg9IjE3MiIgeT0iMjMwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7mnI3liqHlmajlm57kuobvvIzkvYbnirbmgIHnoIHkuI3mmK8gMnh4PC90ZXh0PjxyZWN0IHg9IjM5NSIgeT0iMTkwIiB3aWR0aD0iMzA1IiBoZWlnaHQ9IjUwIiBmaWxsPSIjZmZmNGU2IiBzdHJva2U9IiNlODU5MGMiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNCIvPjx0ZXh0IHg9IjU0NyIgeT0iMjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2U4NTkwYyIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5pegIGVycm9yLnJlc3BvbnNlPC90ZXh0Pjx0ZXh0IHg9IjU0NyIgeT0iMjMwIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7or7fmsYLmsqHliLDmnI3liqHlmajvvJrnvZHnu5zlsYLlpLHotKU8L3RleHQ+PCEtLSDlho3liIblj4kgLS0+PGxpbmUgeDE9IjE3MiIgeTE9IjI0MCIgeDI9IjE3MiIgeTI9IjI1NiIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI5NyIgeTE9IjI1NiIgeDI9IjI2MyIgeTI9IjI1NiIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI5NyIgeTE9IjI1NiIgeDI9Ijk3IiB5Mj0iMjY2IiBzdHJva2U9IiNhZGI1YmQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGxpbmUgeDE9IjI2MyIgeTE9IjI1NiIgeDI9IjI2MyIgeTI9IjI2NiIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxwb2x5Z29uIHBvaW50cz0iOTcsMjcyIDkwLDI2MSAxMDQsMjYxIiBmaWxsPSIjYWRiNWJkIi8+PHBvbHlnb24gcG9pbnRzPSIyNjMsMjcyIDI1NiwyNjEgMjcwLDI2MSIgZmlsbD0iI2FkYjViZCIvPjxsaW5lIHgxPSI1NDciIHkxPSIyNDAiIHgyPSI1NDciIHkyPSIyNTYiIHN0cm9rZT0iI2FkYjViZCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48bGluZSB4MT0iNDU5IiB5MT0iMjU2IiB4Mj0iNjI0IiB5Mj0iMjU2IiBzdHJva2U9IiNhZGI1YmQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGxpbmUgeDE9IjQ1OSIgeTE9IjI1NiIgeDI9IjQ1OSIgeTI9IjI2NiIgc3Ryb2tlPSIjYWRiNWJkIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxsaW5lIHgxPSI2MjQiIHkxPSIyNTYiIHgyPSI2MjQiIHkyPSIyNjYiIHN0cm9rZT0iI2FkYjViZCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cG9seWdvbiBwb2ludHM9IjQ1OSwyNzIgNDUyLDI2MSA0NjYsMjYxIiBmaWxsPSIjYWRiNWJkIi8+PHBvbHlnb24gcG9pbnRzPSI2MjQsMjcyIDYxNywyNjEgNjMxLDI2MSIgZmlsbD0iI2FkYjViZCIvPjwhLS0g5Zub56eN6ZSZ6K+vIC0tPjxyZWN0IHg9IjIwIiB5PSIyNzIiIHdpZHRoPSIxNTUiIGhlaWdodD0iNTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzJmOWU0NCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iOTciIHk9IjI5NCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyZjllNDQiIGZvbnQtc2l6ZT0iMTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjR4eDwvdGV4dD48dGV4dCB4PSI5NyIgeT0iMzEyIiBmb250LXNpemU9IjExIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj40MDEgLyA0MDMgLyA0MDQ8L3RleHQ+PHJlY3QgeD0iMTkwIiB5PSIyNzIiIHdpZHRoPSIxNDciIGhlaWdodD0iNTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2U4NTkwYyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMjYzIiB5PSIyOTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTg1OTBjIiBmb250LXNpemU9IjEzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj41eHg8L3RleHQ+PHRleHQgeD0iMjYzIiB5PSIzMTIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0OTUwNTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPjUwMCAvIDUwMiAvIDUwMzwvdGV4dD48cmVjdCB4PSIzODMiIHk9IjI3MiIgd2lkdGg9IjE1MiIgaGVpZ2h0PSI1MCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZTg1OTBjIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjQiLz48dGV4dCB4PSI0NTkiIHk9IjI5NCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNlODU5MGMiIGZvbnQtc2l6ZT0iMTMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuaWree9kSAvIOi2heaXtjwvdGV4dD48dGV4dCB4PSI0NTkiIHk9IjMxMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ5NTA1NyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RVJSX05FVFdPUks8L3RleHQ+PHJlY3QgeD0iNTQ4IiB5PSIyNzIiIHdpZHRoPSIxNTIiIGhlaWdodD0iNTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzQ5NTA1NyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iNjI0IiB5PSIyOTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjNDk1MDU3IiBmb250LXNpemU9IjEzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7ooqvlj5bmtog8L3RleHQ+PHRleHQgeD0iNjI0IiB5PSIzMTIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DYW5jZWxlZEVycm9yPC90ZXh0PjwhLS0g5aSE55CG562W55Wl6KGoIC0tPjx0ZXh0IHg9IjM2MCIgeT0iMzQyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5Zub56eN6ZSZ6K+v5YiG5Yir5oCO5LmI5aSE55CGPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIzNTIiIHdpZHRoPSI2ODAiIGhlaWdodD0iMjgiIGZpbGw9IiNlN2YzZmYiIHN0cm9rZT0iIzE5NzFjMiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI0Ii8+PHRleHQgeD0iMzIiIHk9IjM3MSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJzdGFydCI+5Zy65pmvPC90ZXh0Pjx0ZXh0IHg9IjE1NyIgeT0iMzcxIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzE5NzFjMiIgZm9udC1zaXplPSIxMiIgdGV4dC1hbmNob3I9InN0YXJ0Ij7nirbmgIHnoIEgLyDnibnlvoE8L3RleHQ+PHRleHQgeD0iMzEyIiB5PSIzNzEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTk3MWMyIiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuaAjuS5iOWkhOeQhjwvdGV4dD48dGV4dCB4PSI1OTIiIHk9IjM3MSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxOTcxYzIiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJzdGFydCI+6IO95ZCm6YeN6K+VPC90ZXh0PjxsaW5lIHgxPSIyMCIgeTE9IjM4MCIgeDI9IjcwMCIgeTI9IjM4MCIgc3Ryb2tlPSIjZGVlMmU2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjMyIiB5PSI0MDIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMmY5ZTQ0IiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjR4eCDlrqLmiLfnq6/plJnor688L3RleHQ+PHRleHQgeD0iMTU3IiB5PSI0MDIiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjQwMSAvIDQwMyAvIDQwNDwvdGV4dD48dGV4dCB4PSIzMTIiIHk9IjQwMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ5NTA1NyIgdGV4dC1hbmNob3I9InN0YXJ0Ij40MDEg5riFIHRva2VuIOi3s+eZu+W9le+8mzQwMyDmj5DnpLrml6DmnYPpmZA8L3RleHQ+PHRleHQgeD0iNTkyIiB5PSI0MDIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjOTJhMmEiIHRleHQtYW5jaG9yPSJzdGFydCI+5LiN6YeN6K+VPC90ZXh0PjxsaW5lIHgxPSIyMCIgeTE9IjQxNCIgeDI9IjcwMCIgeTI9IjQxNCIgc3Ryb2tlPSIjZGVlMmU2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjMyIiB5PSI0MzYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTg1OTBjIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjV4eCDmnI3liqHnq6/plJnor688L3RleHQ+PHRleHQgeD0iMTU3IiB5PSI0MzYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPjUwMCAvIDUwMiAvIDUwMzwvdGV4dD48dGV4dCB4PSIzMTIiIHk9IjQzNiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzQ5NTA1NyIgdGV4dC1hbmNob3I9InN0YXJ0Ij7mj5DnpLrns7vnu5/nuYHlv5nvvIzlj6/pgIDpgb/lkI7ph43or5U8L3RleHQ+PHRleHQgeD0iNTkyIiB5PSI0MzYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMyZjllNDQiIHRleHQtYW5jaG9yPSJzdGFydCI+5Y+v6YeN6K+VPC90ZXh0PjxsaW5lIHgxPSIyMCIgeTE9IjQ0OCIgeDI9IjcwMCIgeTI9IjQ0OCIgc3Ryb2tlPSIjZGVlMmU2IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjMyIiB5PSI0NzAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZTg1OTBjIiBmb250LXNpemU9IjExIiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuaWree9kSAvIOi2heaXtjwvdGV4dD48dGV4dCB4PSIxNTciIHk9IjQ3MCIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZpbGw9IiM0OTUwNTciIHRleHQtYW5jaG9yPSJzdGFydCI+RVJSX05FVFdPUks8L3RleHQ+PHRleHQgeD0iMzEyIiB5PSI0NzAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0OTUwNTciIHRleHQtYW5jaG9yPSJzdGFydCI+5o+Q56S65qOA5p+l572R57uc77yM5YWB6K646YeN6K+VPC90ZXh0Pjx0ZXh0IHg9IjU5MiIgeT0iNDcwIiBmb250LXNpemU9IjExIiBmaWxsPSIjMmY5ZTQ0IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuWPr+mHjeivlTwvdGV4dD48bGluZSB4MT0iMjAiIHkxPSI0ODIiIHgyPSI3MDAiIHkyPSI0ODIiIHN0cm9rZT0iI2RlZTJlNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIzMiIgeT0iNTA0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzQ5NTA1NyIgZm9udC1zaXplPSIxMSIgdGV4dC1hbmNob3I9InN0YXJ0Ij7or7fmsYLooqvlj5bmtog8L3RleHQ+PHRleHQgeD0iMTU3IiB5PSI1MDQiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsTWVubG8sbW9ub3NwYWNlIiBmaWxsPSIjNDk1MDU3IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPkNhbmNlbGVkRXJyb3I8L3RleHQ+PHRleHQgeD0iMzEyIiB5PSI1MDQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM0OTUwNTciIHRleHQtYW5jaG9yPSJzdGFydCI+6Z2Z6buY5b+955Wl77yM5LiN5by56ZSZ6K+v5o+Q56S6PC90ZXh0Pjx0ZXh0IHg9IjU5MiIgeT0iNTA0IiBmb250LXNpemU9IjExIiBmaWxsPSIjODY4ZTk2IiB0ZXh0LWFuY2hvcj0ic3RhcnQiPuS4jemHjeivlTwvdGV4dD48bGluZSB4MT0iMjAiIHkxPSI1MTYiIHgyPSI3MDAiIHkyPSI1MTYiIHN0cm9rZT0iI2RlZTJlNiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48IS0tIOW6lemDqCAtLT48dGV4dCB4PSIzNjAiIHk9IjUzNiIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSxNZW5sbyxtb25vc3BhY2UiIGZpbGw9IiMxOTcxYzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmlmIChlcnIucmVzcG9uc2UpIHsgLyog55yL54q25oCB56CBICovIH0gZWxzZSB7IC8qIOe9kee7nOWxgiAqLyB9PC90ZXh0Pjx0ZXh0IHg9IjM2MCIgeT0iNTUyIiBmb250LXNpemU9IjExIiBmaWxsPSIjODY4ZTk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yZXNwb25zZSDkuI3lrZjlnKggPSDor7fmsYLmsqHlj5Hlh7rljrvmiJbmsqHlm57mnaXvvJvlrZjlnKggPSDmnI3liqHlmajlm57kuobkvYbnirbmgIHnoIHpnZ4gMnh4PC90ZXh0Pjwvc3ZnPg==" alt="请求错误的分类处理树：有无 error.response 决定处理方式"></p>
 <h2 id="sec-09-09.6-错误处理与重试-h2-4">💡 二、实战：分类处理错误</h2>
 <h3>2.1 在拦截器里分类</h3>
-<p>上一节我们在响应拦截器里写了 switch-case。这节把它写得更清晰：</p>
+<p>上一节我们在响应拦截器里用 if / else 做了分支处理。这节把它写得更清晰，并补上&rdquo;HTTP 200 但业务失败&rdquo;这一层：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// src/utils/request.js — 响应拦截器（错误处理版）
 request.interceptors.response.use(
-  (response) =&gt; response.data,
+  (response) =&gt; {
+    const data = response.data
+    // 业务层：HTTP 200 但后端用 code 字段报告失败（如库存不足）
+    // 若后端响应不带 code 字段，直接当成成功
+    if (data &amp;&amp; typeof data === 'object' &amp;&amp; 'code' in data &amp;&amp; data.code !== 0) {
+      alert(data.message || '操作失败')
+      return Promise.reject(new Error(data.message || '业务错误'))
+    }
+    return data
+  },
   (error) =&gt; {
     if (error.response) {
       // 后端返回了响应（有 status code）
@@ -36164,8 +36234,9 @@ request.interceptors.response.use(
   async (error) =&gt; {
     const { config } = error
 
-    // 已经重试过，或 4xx（客户端错误，重试也没用）→ 不重试
-    if (!config || config._retryCount &gt;= 2 || (error.response &amp;&amp; error.response.status &lt; 500)) {
+    // 已经重试过、显式标记不重试，或 4xx（客户端错误，重试也没用）→ 不重试
+    if (!config || config._retryCount &gt;= 2 || config._noRetry ||
+        (error.response &amp;&amp; error.response.status &lt; 500)) {
       return Promise.reject(error)
     }
 
@@ -36181,7 +36252,7 @@ request.interceptors.response.use(
 </code></pre></div>
 <p><strong>两个问题</strong>：</p>
 <ol>
-<li><strong>退避等待会阻塞整条拦截器链</strong>。上面那个 <code>await setTimeout</code> 期间，这个 Axios 实例的<strong>其他请求</strong>的状态判断也全部停滞。如果某个请求要等 4 秒才放弃，整个应用的错误处理都会跟着卡住。</li>
+<li><strong>退避等待拖慢每个失败请求、且&rdquo;一刀切&rdquo;重试</strong>。<code>await</code> 只会挂起<strong>当前这个请求</strong>的拦截器函数，并不会阻塞事件循环或其他请求；但每个失败请求都要白等 1~4 秒，而且 POST（下单、支付）这类不该重试的请求也会被一起重试，可能造成重复订单。</li>
 <li><strong>无法区分哪些请求该重试</strong>。POST（下单、支付）重试可能造成重复订单，而拦截器是&rdquo;一刀切&rdquo;的。</li>
 </ol>
 <blockquote class="quote-chat">
@@ -36394,7 +36465,7 @@ const { data: posts, loading, error, execute: fetchPosts } = useRequest(
   () =&gt; request.get('/posts')
 )
 
-// 组件挂载时自动请求
+// setup 阶段立即发起请求（组件创建时，早于挂载完成）
 fetchPosts()
 &lt;/script&gt;
 
@@ -36509,8 +36580,9 @@ export function useRequest(fetchFn) {
       controller.abort()
     }
 
-    // 创建新的控制器
+    // 创建新的控制器，并记住&quot;这次请求&quot;用的是哪一个
     controller = new AbortController()
+    const currentController = controller
 
     loading.value = true
     error.value = ''
@@ -36526,7 +36598,10 @@ export function useRequest(fetchFn) {
       error.value = err.message || '请求失败'
       throw err
     } finally {
-      loading.value = false
+      // 只有当前这次请求才负责关 loading：旧请求被取消时不能提前关掉新请求的 loading
+      if (currentController === controller &amp;&amp; !currentController.signal.aborted) {
+        loading.value = false
+      }
     }
   }
 
@@ -36900,8 +36975,8 @@ async function fetchWithRetry(signal) {
     try {
       return await request.get('/posts', { signal })
     } catch (err) {
-      // 被取消不重试
-      if (err.name === 'CanceledError') throw err
+      // 被取消不重试（Axios 取消错误可能是 CanceledError 或 ERR_CANCELED）
+      if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') throw err
       // 4xx 不重试
       if (err.response &amp;&amp; err.response.status &gt;= 400 &amp;&amp; err.response.status &lt; 500) throw err
       // 最后一次不重试
@@ -37018,7 +37093,7 @@ onMounted(() =&gt; execute())
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 9.5 / 9.6 / 9.7 对应小节。</p>
 </blockquote>
 <h3>Step 1：建 api 层：实例 + 拦截器（回顾 9.5）</h3>
-<p>新建 <code>src/api/http.js</code>：<code>axios.create({ timeout: 8000 })</code> 建独立实例（两个公开接口不同源，<strong>不要写死 baseURL</strong>）；请求拦截器里从 <code>localStorage</code> 取 fake token 注入 <code>Authorization</code> 头；响应拦截器把&rdquo;非 2xx 的响应&rdquo;统一 reject 并弹一句错误提示。再从该实例导出默认 <code>http</code>。</p>
+<p>新建 <code>src/api/http.js</code>：<code>axios.create({ timeout: 8000 })</code> 建独立实例（两个公开接口不同源，<strong>不要写死 baseURL</strong>）；请求拦截器里从 <code>localStorage</code> 取 fake token 注入 <code>Authorization</code> 头；响应拦截器先检查&rdquo;HTTP 200 但业务 <code>code !== 0</code>&ldquo;的情况，再把非 2xx / 网络错误统一分类后 reject，<strong>不在这里弹 alert</strong>——错误提示交给组件的三态渲染，避免弹窗与页面提示重复。再从该实例导出默认 <code>http</code>。</p>
 <h3>Step 2：写接口模块（回顾 9.2 / 9.5 的模块化）</h3>
 <p>新建 <code>src/api/quote.js</code> 与 <code>src/api/wallpaper.js</code>，各导出一个返回 Promise 的函数：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// api/quote.js
@@ -37027,13 +37102,13 @@ export function getQuote() {
   return http.get('https://v1.hitokoto.cn/')   // 中文一言接口
 }
 </code></pre></div>
-<p>壁纸接口可用 <code>https://picsum.photos/seed/{随机种子}/1600/900</code>——它直接返回图片，页面里用 <code>&lt;img :src&gt;</code> 引用即可（要&rdquo;换一张&rdquo;只需换 seed）。</p>
+<p>壁纸接口可用 <code>https://picsum.photos/seed/{seed}/800/450</code>——同一个 seed 永远返回同一张图，所以&rdquo;换一张&rdquo;就是换 seed。注意成品里<strong>不让 <code>&lt;img&gt;</code> 直接请求这个 URL</strong>，而是 <code>getWallpaper(seed, signal)</code> 走 <code>http.get(url, { signal, responseType: 'blob' })</code>，再 <code>URL.createObjectURL(blob)</code> 转成图片地址——这样图片请求也能享受拦截器、超时和取消能力（原因见文末老师备注 ③）。</p>
 <h3>Step 3：页面用 <code>useRequest</code> 接三态（回顾 9.7）</h3>
-<p>复用课堂的 <code>useRequest(fetcher)</code>：内部维护 <code>data / loading / error</code> 并执行 <code>fetcher</code>。组件里：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const { data: quote, loading: quoteLoading, error: quoteError, run: loadQuote } = useRequest(getQuote)
-const { data: imgSeed, loading: imgLoading, error: imgError, run: loadImg } = useRequest(() =&gt; randomSeed())
+<p>复用课堂的 <code>useRequest(fetchFn, { immediate })</code>：内部维护 <code>data / loading / error</code> 并执行 <code>fetchFn</code>，<code>immediate: true</code> 表示在 setup 阶段就同步发起一次请求。组件里：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const { data: quote, loading: quoteLoading, error: quoteError, run: loadQuote } = useRequest(getQuote, { immediate: true })
+const { data: imgUrl, loading: imgLoading, error: imgError, run: loadImg } = useRequest(fetchWallpaper, { immediate: true })
 </code></pre></div>
-<p><code>onMounted</code> 时同时 <code>loadQuote()</code> 与 <code>loadImg()</code>；模板按 <code>loading / error / data</code> 三态渲染：loading 显占位、error 显&rdquo;加载失败 + 重试按钮（<code>@click="loadQuote()"</code>）&rdquo;、成功显正文。</p>
+<p>其中 <code>fetchWallpaper(signal)</code> 内部用 <code>nextSeed()</code> 生成新种子（模块级 <code>seedSeq</code> 自增，保证连点也拿到不同图），再 <code>await getWallpaper(nextSeed(), signal)</code>；只有拿到新图才 <code>releaseCurrent()</code> 释放旧的 objectURL。模板按 <code>loading / error / data</code> 三态渲染：loading 显占位、error 显&rdquo;加载失败 + 重试按钮（<code>@click="loadQuote()"</code>）&rdquo;、成功显正文。</p>
 <h3>Step 4：换一言 / 换壁纸 + 防连点</h3>
 <p>&ldquo;换一言&rdquo;按钮 <code>@click="loadQuote()"</code>——成功就更新 <code>data</code>，<code>useRequest</code> 内部自动把 <code>loading</code> 开关一遍。按钮在 <code>loading</code> 时禁用（回顾 9.4 陷阱 3「重复提交」的思路），文案可换成&rdquo;加载中…&rdquo;。</p>
 <h3>Step 5：取消请求与竞态（回顾 9.7）</h3>
@@ -37310,9 +37385,9 @@ export function useRequest(fetchFn, options = {}) {
     controller?.abort()
   })
 
-  // ⚠️ immediate 必须在 onUnmounted 之后调用：这样 loading 在 setup 阶段
-  // 就同步变成 true，首帧渲染走 loading 分支，而不会出现
-  // 「data 还是 null、模板却已经在读 quote.text」的崩溃。
+  // ⚠️ immediate: true 让 run() 在 setup 阶段同步执行：loading 在首帧渲染前
+  // 就已经是 true，模板走 loading 分支，不会出现「data 还是 null、模板却已经在读
+  // quote.text」的崩溃。run() 写在 onUnmounted 注册之前还是之后，本身不影响功能。
   if (immediate) run()
 
   return { data, loading, error, run }
@@ -37669,10 +37744,10 @@ const {
 
 代价的另一面：**objectURL 必须手动 `revokeObjectURL`**。它不是普通字符串，是浏览器里一块真实分配的对象内存，不会被 GC 顺手收走。真实项目里频繁换图的页面（图片预览器、轮播图），忘了 revoke 就是稳定泄漏——切页面卡顿、手机上直接被系统杀进程。所以上面 `useDailyWallpaper` 里有 `releaseCurrent()`，它在"拿到新图之后"才释放旧图（顺序反了的话，新图还没显示旧图就没了）。
 
-**④ `immediate: true` 为什么必须写在 `onUnmounted` 之后？**
-顺序本身不影响功能，但影响**首帧是否崩**。`immediate` 在 `setup` 阶段同步执行 `run()`，于是 `loading` 在第一次渲染前就已经是 `true`，模板走 loading 分支，安全。可如果改成在 `onMounted` 里 `run()`（很多教程的写法），首帧 `loading` 还是 `false`、`data` 还是 `null`，而模板已经在读 `quote.text`——**页面直接抛 `Cannot read properties of null` 白屏**。这不是我编的，是本实战的挂载测试第一次跑就抓到的。
+**④ `immediate: true` 为什么要在 setup 阶段同步执行，而不是放进 `onMounted`？**
+关键是**执行时机**，不是它和 `onUnmounted` 的书写先后顺序。`immediate` 让 `run()` 在 setup 阶段同步执行，于是 `loading` 在第一次渲染前就已经是 `true`，模板走 loading 分支，安全。可如果改成在 `onMounted` 里 `run()`（很多教程的写法），首帧 `loading` 还是 `false`、`data` 还是 `null`，而模板已经在读 `quote.text`——**页面直接抛 `Cannot read properties of null` 白屏**。这不是我编的，是本实战的挂载测试第一次跑就抓到的。
 
-顺带说清**为什么 `useRequest` 失败时不重新抛出**（9.7 课堂版是 `throw err`）：`run()` 返回的是 Promise，如果在 `onMounted` 里直接 `run()` 却不 await，重抛的异常就变成了 `Uncaught (in promise)`——控制台一片红，但组件其实已经用 `error` 状态正常渲染了错误提示。**错误状态已经渲染出来了，再抛一次只是噪音。** 真正需要区分"成功/失败"的调用方，用返回值判断即可（本实战的 `fetchWallpaper` 就是靠 `if (url)` 判断有没有拿到新图）。
+顺带说清**为什么 `useRequest` 失败时不重新抛出**（9.7 课堂版是 `throw err`）：`run()` 返回的是 Promise，如果在 `onMounted` 里直接 `run()` 却不 await，重抛的异常就变成了 `Uncaught (in promise)`——控制台一片红，但组件其实已经用 `error` 状态正常渲染了错误提示。**错误状态已经渲染出来了，再抛一次只是噪音。** 真正需要区分"成功/失败"的调用方，用 `await` 是否抛错或返回值判断即可（本实战的 `fetchWallpaper` 就是等 `await getWallpaper(nextSeed(), signal)` 成功返回新 `url` 之后，才调用 `releaseCurrent()` 释放旧图；`releaseCurrent()` 内部则用 `if (currentUrl)` 判断有没有旧图需要释放）。
 
 最后留个思考题：`useDailyWallpaper` 里的 `seedSeq` 为什么用模块级变量、而不是函数内的局部变量？（提示：想想这个 composable 在同一个页面里被调用两次会发生什么。）
 
