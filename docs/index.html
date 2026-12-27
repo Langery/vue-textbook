@@ -38210,9 +38210,9 @@ const {
 <p>这个很简单，但经常被忽略。用户在输入框里无意中打的前后空格，可能导致后端接口校验失败（&rdquo;张三&rdquo; ≠ &ldquo;张三 &ldquo;）。</p>
 <h3>2.4 修饰符可以链式使用</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;input v-model.lazy.number.trim=&quot;price&quot; /&gt;
-&lt;!-- 依次：失焦更新 → 转数字 → 去空格 --&gt;
+&lt;!-- 失焦时取值 → 去首尾空格 → 转数字 --&gt;
 </code></pre></div>
-<p>三个修饰符的执行顺序就是写法的顺序，建议按 &ldquo;事件 → 转换 → 清理&rdquo; 排列（<code>.lazy.number.trim</code>）。</p>
+<p>三个修饰符的执行顺序<strong>由 Vue 内部固定，和书写顺序无关</strong>：<code>.lazy</code> 决定监听 <code>input</code> 还是 <code>change</code>（更新时机）；取值后 <code>castValue</code> 固定先做 <code>.trim</code> 去首尾空格，再做 <code>.number</code> 转数字。所以写成 <code>.number.trim.lazy</code> 效果完全一样，建议按 <code>.lazy.number.trim</code> 排列只是<strong>方便阅读</strong>（&rdquo;事件 → 转换 → 清理&rdquo;），并不是语法上的要求。</p>
 <hr>
 <h2 id="sec-10-10.1-v-model深度解析-h2-5">🛠 三、组件上的 v-model</h2>
 <h3>3.1 传统写法（Vue 3.0 - 3.3）</h3>
@@ -38377,7 +38377,7 @@ const [model, modifiers] = defineModel({
 <p>10.1 弄懂了 <code>v-model</code> 的本质，可一到真表单就傻眼：checkbox 绑一个变量变布尔、绑一组数组变多选？radio 靠什么互斥？select 想存整个对象怎么绑？这节把 text / textarea / checkbox / radio / select 五种常见输入控件逐个过一遍，最后拼一个完整的用户信息表单——从此不再对着控件属性瞎试。</p>
 <blockquote>
 <p>🎯 <strong>类比一下：五种表单控件 ≈ 五种&rdquo;收集信息的小票&rdquo;</strong>
-text/textarea 像&rdquo;自由填空条&rdquo;（写多少都行）；checkbox 像&rdquo;勾选清单&rdquo;（单勾是&rdquo;要不要&rdquo;，多勾是&rdquo;选了哪几项&rdquo;）；radio 像&rdquo;单选投票卡&rdquo;（一组只能选一个，靠相同的 <code>name</code> 互斥）；select 像&rdquo;下拉点菜单&rdquo;（单选存字符串，多选存数组，还能存整个对象）。不同小票&rdquo;存进账本的方式&rdquo;不同，v-model 就是那个自动记账员。</p>
+text/textarea 像&rdquo;自由填空条&rdquo;（写多少都行）；checkbox 像&rdquo;勾选清单&rdquo;（单勾是&rdquo;要不要&rdquo;，多勾是&rdquo;选了哪几项&rdquo;）；radio 像&rdquo;单选投票卡&rdquo;（一组只能选一个，<strong>靠绑定同一个 <code>v-model</code> 变量互斥</strong>，Vue 会自动给同组 radio 补上相同的 <code>name</code>，不需要你手写）；select 像&rdquo;下拉点菜单&rdquo;（单选存字符串，多选存数组，还能存整个对象）。不同小票&rdquo;存进账本的方式&rdquo;不同，v-model 就是那个自动记账员。</p>
 <p>🧑 <strong>小白</strong>：为什么 checkbox 有时存 <code>true/false</code>，有时存数组？
 🤖 <strong>Vue 君</strong>：看绑定类型：绑一个布尔变量就是&rdquo;同意协议&rdquo;开关（存布尔）；绑一个数组就是&rdquo;爱好多选&rdquo;（存选中的 value 集合）。Vue 根据你绑定的数据类型自动决定行为。
 👨🏫 <strong>老湿</strong>：<strong>记一张对照表</strong>：text/textarea→字符串，checkbox 单→布尔、checkbox 组→数组，radio→选中的 value，select 单选→值、多选→数组。写错类型是表单最常见的&rdquo;看起来没反应&rdquo;。</p>
@@ -39062,7 +39062,7 @@ function handleSubmit() {
 </code></pre></div>
 <hr>
 <h2 id="sec-10-10.3-表单验证基础-h2-8">⚠️ 六、常见陷阱</h2>
-<h3>陷阱 1：空字符串 <code>''</code> 被当成 truthy</h3>
+<h3>陷阱 1：空字符串 <code>''</code> 是 falsy，别直接当布尔判断</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// ❌ if (errors.username) 对空字符串 '' 判断为 false，逻辑反了
 if (errors.username) { /* 不会执行 */ }
 </code></pre></div>
@@ -39279,11 +39279,7 @@ const [confirmPassword, confirmPasswordAttrs] = defineField('confirmPassword')
 <p><strong>坑 2：<code>handleSubmit</code> 必须先在 script 里接住。</strong>
 <code>handleSubmit(cb)</code> 是高阶函数，调用它只返回一个 submit 处理函数。如果你在模板里写 <code>@submit="handleSubmit(cb)"</code>，要等 <strong>submit 事件触发时</strong>才会执行 <code>handleSubmit</code> 并生成处理函数，而返回值随即被丢弃、没有再被调用——<strong>表单静默失效，也不报错</strong>。
 正确做法就是上面那样：<code>const onSubmit = handleSubmit(cb)</code>，模板里只写 <code>@submit="onSubmit"</code>。</p>
-<p>📌 <strong>另一种官方写法</strong>：如果你不想逐字段 <code>defineField</code>，可以直接用 <code>&lt;Field&gt;</code> 组件（10.8、10.9 会用到）：
-<code>vue
-&lt;Field name="username" type="text" /&gt;
-&lt;ErrorMessage name="username" class="error" /&gt;</code>
-两种风格选一种即可，本书后续的注册表单实战（10.8~10.9）统一用 <code>values</code> 集中绑定的风格。</p>
+<p>📌 <strong>关于 <code>&lt;Field&gt;</code> 组件</strong>：VeeValidate 还提供 <code>&lt;Field name="username" /&gt;</code> / <code>&lt;ErrorMessage name="username" /&gt;</code> 这类组件式写法，但本书不展开——后续的 10.7~10.9 注册表单统一采用上面 <code>useForm</code> + <code>defineField</code> / <code>values</code> 集中绑定的组合式写法，一套 API 走到底。想了解组件式写法可查阅 VeeValidate 官方文档。</p>
 </blockquote>
 <hr>
 <h2 id="sec-10-10.4-VeeValidate入门-h2-7">🛠 五、规则写法详解</h2>
@@ -39410,8 +39406,8 @@ confirmPassword: 'required|confirmed:@password'
      生成的新处理函数被丢弃、没人再调用，表单静默失效也不报错 --&gt;
 &lt;form @submit.prevent=&quot;handleSubmit(onSubmit)&quot;&gt;
 
-&lt;!-- ❌ 错误：同样的问题，而且 .prevent 是多余的（VeeValidate 内部已处理） --&gt;
-&lt;form @submit.prevent=&quot;handleSubmit(onSubmit)&quot;&gt;
+&lt;!-- ❌ 同样错误：即使加了 .prevent 也一样，.prevent 还是多余的（VeeValidate 内部已处理） --&gt;
+&lt;form @submit=&quot;handleSubmit(onSubmit)&quot;&gt;
 
 &lt;!-- ✅ 正确：在 script 里先接住，模板里只引用变量 --&gt;
 &lt;form @submit=&quot;onSubmit&quot;&gt;
@@ -39435,7 +39431,7 @@ confirmPassword: 'required|confirmed:@password'
 <li><strong>常见坑</strong>：规则必须先用 <code>defineRule</code> 注册（否则报 Rule not defined）</li>
 </ul>
 <blockquote>
-<p>🧊 <strong>冷知识</strong>：VeeValidate 的 <code>confirmed: '@password'</code> 里的 <code>@</code> 不是装饰器，是&rdquo;<strong>引用其他字段的语法</strong>&ldquo;：<code>'@password'</code> 表示&rdquo;和 password 字段一致&rdquo;。它会在 password 变化时自动联动重验——这就是为什么&rdquo;确认密码&rdquo;字段不用自己写跨字段逻辑，一行规则搞定。同理还有 <code>regex: /.../</code> 等内置规则，<code>@</code> 前缀是 VeeValidate 的跨字段约定。</p>
+<p>🧊 <strong>冷知识</strong>：VeeValidate 的 <code>confirmed: '@password'</code> 里的 <code>@</code> 不是装饰器，是&rdquo;<strong>引用其他字段的语法</strong>&ldquo;：<code>'@password'</code> 表示&rdquo;和 password 字段一致&rdquo;。在 <code>useForm({ validationSchema })</code> 模式下，每次字段变化都会拿整份表单的值重跑 schema，所以 <code>password</code> 一改，已验证过的 <code>confirmPassword</code> 会自动联动重验（详见 10.5 陷阱 3 的边界说明）。同理还有 <code>regex: /.../</code> 等内置规则，<code>@</code> 前缀是 VeeValidate 的跨字段约定。</p>
 </blockquote>
 <details><summary>🔍 想深究再看：字符串规则写法 `'required|min:3'` 是怎么被解析的？</summary>
 
@@ -39668,16 +39664,19 @@ defineRule('checkUsername', async (value) =&gt; {
 defineRule('email', myCustomEmailRule)
 </code></pre></div>
 <p>定义规则前确认名字不和内置规则重名。建议用前缀，如 <code>my-email</code> 或 <code>customEmail</code>。</p>
-<h3>陷阱 3：跨字段规则没有重新验证</h3>
-<p>当你改了 <code>startDate</code>，<code>endDate</code> 的错误状态不会自动更新——因为 VeeValidate 不会自动追踪字段间的依赖关系。解决方案：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// 在 useForm 的配置里开启跨字段验证
-const { handleSubmit } = useForm({
-  validationSchema: { ... },
-  // 表单级别验证（每次任何字段变化时重新跑所有规则）
-  validateOnMount: false
-})
+<h3>陷阱 3：跨字段规则没生效，先分清你在用哪种写法</h3>
+<p>跨字段规则要不要手动触发重验，取决于规则挂在哪里：</p>
+<ul>
+<li><strong>挂在 <code>useForm({ validationSchema })</code> 上</strong>（10.4 的写法）：VeeValidate 每次验证都会拿<strong>整份表单的值</strong>跑完整份 schema，所以 <code>confirmed: '@password'</code> 这类引用字段会在 <code>password</code> 变化时自动联动重验（前提是对方字段已经被验证过，否则不会主动显示红字，避免刚打开表单就满屏报错）。<strong>不需要</strong>任何开关——<code>validateOnMount: false</code> 只是&rdquo;挂载时不立即触发校验&rdquo;，本来就是默认值，和跨字段联动无关。</li>
+<li><strong>各个字段用独立的 <code>useField</code> 各自挂规则时</strong>：每个字段只管自己的规则，不会追踪其他字段。此时才需要手动在依赖字段变化后触发目标字段重验：</li>
+</ul>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const { value: startDate } = useField('startDate')
+const { validate: validateEndDate } = useField('endDate')
+
+// startDate 一变，就让 endDate 的&quot;结束日期必须晚于开始日期&quot;规则重新跑
+watch(startDate, () =&gt; validateEndDate())
 </code></pre></div>
-<p>或者手动在 <code>startDate</code> 变化后触发 <code>endDate</code> 的重新验证（用 <code>useField</code> 的 <code>handleChange</code> + <code>validate</code>）。</p>
+<p>实际项目里更推荐把跨字段规则统一收进 <code>useForm</code> 的 <code>validationSchema</code>，省掉手动联动。</p>
 <hr>
 <h2 id="sec-10-10.5-自定义验证规则-h2-9">🧠 本节小结</h2>
 <ul>
@@ -39916,13 +39915,13 @@ resetField()
 </code></pre></div>
 <h3>4.4 resetForm 的完整参数</h3>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">resetForm({
-  values: { username: '' },          // 重置到指定值
-  touched: false,                     // 清除&quot;是否触碰过&quot;的状态
-  errors: false                       // 是否保留错误信息
+  values: { username: '' },   // 重置到指定值（不传则回到 initialValues）
+  touched: {},                // 各字段&quot;是否触碰过&quot;的状态对象，空对象 = 全部清零
+  errors: {}                  // 各字段的错误信息对象，空对象 = 全部清零
 })
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：很多同学在提交失败后希望保留用户已填的数据和错误高亮，这时用 <code>resetForm({ errors: true })</code> 只清状态不清数据。当然，更常见的做法是失败后不重置、成功后清空。</p>
+<p><span class="q-avatar">💬</span> <strong>老师备注</strong>：<code>resetForm</code> 的 <code>touched</code>、<code>errors</code> 都是<strong>按字段名索引的对象</strong>，不是布尔开关。提交失败后如果只想清掉错误提示、保留用户已填的数据，用 <code>useForm()</code> 返回的 <code>setErrors({})</code>（或 <code>setFieldError('字段名', undefined)</code>），<strong>不要</strong>写 <code>resetForm({ errors: true })</code>——那会把内部错误表设成布尔值，反而弄坏状态。更常见的做法是失败后什么都不重置、成功后直接 <code>resetForm()</code>。</p>
 </blockquote>
 <hr>
 <h2 id="sec-10-10.6-表单提交与重置-h2-7">⚠️ 五、常见陷阱</h2>
@@ -40664,10 +40663,11 @@ const onSubmit = handleSubmit(async (formValues, { errors: formErrors }) =&gt; {
       &lt;!-- ===== 同意协议 ===== --&gt;
       &lt;div class=&quot;field-checkbox&quot;&gt;
         &lt;label class=&quot;checkbox-label&quot;&gt;
+          &lt;!-- agreed 是组件自己的 UI ref，不进 useForm 的 values，所以不对应 errors.agreed --&gt;
           &lt;input type=&quot;checkbox&quot; v-model=&quot;agreed&quot; /&gt;
           我已阅读并同意 &lt;a href=&quot;#&quot;&gt;《用户协议》&lt;/a&gt; 和 &lt;a href=&quot;#&quot;&gt;《隐私政策》&lt;/a&gt;
         &lt;/label&gt;
-        &lt;span v-if=&quot;errors.agreed&quot; class=&quot;error&quot;&gt;{ errors.agreed }&lt;/span&gt;
+        &lt;span v-if=&quot;!agreed&quot; class=&quot;error&quot;&gt;请先阅读并同意用户协议&lt;/span&gt;
       &lt;/div&gt;
 
       &lt;!-- ===== 提交按钮 ===== --&gt;
@@ -40844,8 +40844,9 @@ export function useRegister() {
       phone: { required: true, phone: true },
       email: { required: true, email: true },
       password: { required: true, passwordStrength: true },
-      confirmPassword: { required: true, confirmed: '@password' },
-      agreed: { required: true }
+      confirmPassword: { required: true, confirmed: '@password' }
+      // agreed 是组件本地的 UI ref，不写进 validationSchema：
+      // schema 只校验 values 里的字段，给它配规则会永远校验一个不存在的 values.agreed
     }
   })
 
@@ -41097,7 +41098,7 @@ const onSubmit = handleSubmit(async (formValues) =&gt; {
 <tr>
 <td>3</td>
 <td>D</td>
-<td><code>confirmed:@password</code> 是和 <code>password</code> 字段对比。A 错在验证失败时回调不执行（会走 invalidSubmit）；B 错在 <code>resetForm</code> 同时重置值和状态；C 错在 <code>defineRule</code> 必须在 <code>useForm</code> 之前</td>
+<td><code>confirmed:@password</code> 是和 <code>password</code> 字段对比。A 错在验证失败时回调不执行（会走 invalidSubmit）；B 错在 <code>resetForm</code> 同时重置值和状态；C 错在 <code>defineRule</code> 是全局注册，没有&rdquo;必须在 <code>useForm</code> 之后&rdquo;的限制，只要<strong>在校验执行前</strong>注册即可（通常放 <code>main.js</code> 或组件顶部）</td>
 </tr>
 <tr>
 <td>4</td>
@@ -41112,7 +41113,7 @@ const onSubmit = handleSubmit(async (formValues) =&gt; {
 <tr>
 <td>6</td>
 <td>A</td>
-<td><code>submitting</code> ref + <code>:disabled</code> 是最常见的防重复方案。<code>@submit.once</code> 不存在；<code>resetForm()</code> 不能阻止用户快速双击</td>
+<td><code>submitting</code> ref + <code>:disabled</code> 是最常见的防重复方案。B 错在 Vue 的 <code>.once</code> 修饰符确实存在，但它让提交监听<strong>只执行一次就永久移除</strong>——一旦校验失败或请求失败，表单就再也没法提交了；C 错在 <code>resetForm()</code> 只重置表单状态，不能阻止连点</td>
 </tr>
 </tbody>
 </table></div>
@@ -41134,12 +41135,12 @@ const onSubmit = handleSubmit(async (formValues) =&gt; {
 <tr>
 <td>8</td>
 <td>❌ 错误</td>
-<td><code>&lt;select&gt;</code> 的 <code>v-model</code> <strong>可以绑定对象</strong>——但有个前提：要改用 <code>:value</code> 手动绑定，并且让每个 <code>&lt;option&gt;</code> 的 <code>:value</code> 指向<strong>对象本身</strong>（或用 <code>:key</code> 保证唯一标识），Vue 是按<strong>引用相等</strong>来匹配选中项的。<br>这就是&rdquo;选项要显示名字、提交时却要整个对象&rdquo;的经典需求（如省市联动、选择套餐）。⚠️ 注意 Vue 3.4+ 后 <code>value</code> 可以直接写对象，不用再 <code>:value</code>（老写法 <code>{a:1}</code> 会和字符串语法冲突时才需要）</td>
+<td><code>&lt;select&gt;</code> 的 <code>v-model</code> <strong>可以绑定对象</strong>——但有个前提：要改用 <code>:value</code> 手动绑定，并且让每个 <code>&lt;option&gt;</code> 的 <code>:value</code> 指向<strong>对象本身</strong>（或用 <code>:key</code> 保证唯一标识），Vue 是按<strong>引用相等</strong>来匹配选中项的。<br>这就是&rdquo;选项要显示名字、提交时却要整个对象&rdquo;的经典需求（如省市联动、选择套餐）。⚠️ 静态 <code>value</code> 属性在 HTML 里只能是字符串，Vue 3 也一样，<strong>绑对象必须写 <code>:value</code></strong></td>
 </tr>
 <tr>
 <td>9</td>
-<td>✅ 正确</td>
-<td>在 VeeValidate 4 里，字符串写法 <code>{ username: 'required' }</code> 和对象写法 <code>{ username: { required: true } }</code> <strong>底层是等价的</strong>——VeeValidate 会把两者<strong>归一化成同一份内部规则描述</strong>，校验行为完全一致。<br>⚠️ <strong>但&rdquo;功能等价&rdquo;不等于&rdquo;写法等价&rdquo;</strong>，实际项目推荐用对象写法：<br>① 字符串靠 <code>&amp;#124;</code> 拼接（<code>'required&amp;#124;min:3'</code>），规则一多就难读；<br>② <strong>只有对象写法能挂自定义参数和提示文案</strong>——自定义规则 <code>defineRule('myRule', (v, [arg]) =&gt; ...)</code> 的 <code>arg</code> 就是从对象写法的参数位传进来的（这正是第 10 题考的）；<br>③ 字符串写法和对象写法混用时容易看漏某个 <code>&amp;#124;</code></td>
+<td>❌ 错误</td>
+<td>简单规则下两者确实会归一化成同一份内部描述（&rsquo;required&rsquo; 与 <code>{ required: true }</code> 等价，&rsquo;min:3&rsquo; 与 <code>{ min: 3 }</code> 等价），但<strong>不能说&rdquo;功能完全等价&rdquo;</strong>：字符串靠 <code>&amp;#124;</code> 分隔、<code>:</code> 传参，只能表达字符串/数字这类简单参数；对象写法还能传数组、正则、对象等复杂参数（如 <code>{ regex: /^1[3-9]\d{9}$/ }</code>）。<br>📌 实际项目推荐对象写法：规则一多不用数 <code>&amp;#124;</code>，复杂参数也只有对象写法能表达</td>
 </tr>
 <tr>
 <td>10</td>
@@ -41250,7 +41251,7 @@ const model = defineModel({
 <p>以下只给路线和关键锚点，<strong>不贴全量答案</strong>。卡住时回头翻 10.4 / 10.5 / 10.6 / 10.7 / 10.9 对应小节。</p>
 </blockquote>
 <h3>Step 1：注册全局规则（回顾 10.5 / 10.7）</h3>
-<p>在 <code>main.js</code>（或独立 <code>rules.js</code>）里用 <code>defineRule</code> 注册两条规则：<code>required</code>（非空）与 <code>phone</code>（手机号格式，可参考 10.7 的课堂实现），再用 10.5 的方式全局 <code>extend</code> 或按需注册。锚点检查：任意输入框给 <code>rules="required"</code> 后，清空失焦即报&rdquo;必填&rdquo;。</p>
+<p>在 <code>main.js</code>（或独立 <code>rules.js</code>）里用 <code>defineRule</code> 注册两条规则：<code>required</code>（非空）与 <code>phone</code>（手机号格式，可参考 10.7 的课堂实现）。注意 <code>defineRule</code> 是<strong>全局注册</strong>，只要在校验执行前调用即可，通常放在入口文件里 import 一次；不需要 10.5 之外的其他注册 API。锚点检查：任意输入框给 <code>rules="required"</code> 后，清空失焦即报&rdquo;必填&rdquo;。</p>
 <h3>Step 2：搭 <code>useForm</code> 骨架（回顾 10.4 / 10.6）</h3>
 <p>字段定为 <code>name</code>、<code>phone</code>、<code>session</code>（场次）、<code>bringItem</code>（是否带闲置，布尔）、<code>remark</code>（备注）。用 <code>useForm({ validationSchema: {...} })</code> 声明校验规则（schema 形式或每条规则字符串均可，按课堂习惯来），解出 <code>handleSubmit</code>、<code>errors</code>、<code>values</code>、<code>resetForm</code>。</p>
 <h3>Step 3：写&rdquo;报名&rdquo;提交逻辑（回顾 10.6 的 loading 与防重复）</h3>
@@ -41260,7 +41261,7 @@ const model = defineModel({
 const onSubmit = handleSubmit(async (values) =&gt; {
   await submitSignup(values)          // 模拟接口，内部自己管理 loading
   success.value = true                // 显示&quot;报名成功&quot;卡片
-  resetForm()                         // 成功后清空表单（回顾 11.6：校验状态一并清）
+  resetForm()                         // 成功后清空表单（回顾 10.6：校验状态一并清）
 })
 </code></pre></div>
 <blockquote>
@@ -41269,8 +41270,8 @@ const onSubmit = handleSubmit(async (values) =&gt; {
 <h3>Step 4：模板绑定五种输入 + 错误展示（回顾 10.1 / 10.2 / 10.7）</h3>
 <p>用 <code>useField</code> 或 <code>useForm</code> 的 <code>defineField</code> 把 <code>name</code>（text）、<code>phone</code>（text + <code>inputmode="numeric"</code>）、<code>session</code>（select，含&rdquo;9:00-11:00 场 / 14:00-16:00 场 / 19:00-21:00 场&rdquo;）、<code>bringItem</code>（checkbox）、<code>remark</code>（textarea）绑进模板；每项下方用 <code>errors.xxx</code> 展示红字错误，提交失败可聚焦到第一个错误字段。样式做到&rdquo;错误时输入框红边&rdquo;，参考 10.7 的交互体验。</p>
 <h3>Step 5：抽成 <code>useSignup</code> composable（回顾 10.9）</h3>
-<p>把 <code>useForm</code> 的配置、校验 schema、<code>onSubmit</code> 成功/失败处理全部搬进 <code>src/composables/useSignup.js</code>，返回 <code>errors / isSubmitting / handleSubmit / success</code> 等，组件里只留：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const { errors, isSubmitting, handleSubmit, success } = useSignup()
+<p>把 <code>useForm</code> 的配置、校验 schema、<code>onSubmit</code> 成功/失败处理全部搬进 <code>src/composables/useSignup.js</code>，返回 <code>errors / isSubmitting / onSubmit / success</code> 等（<code>handleSubmit</code> 在 composable 内部接住并导出为 <code>onSubmit</code>），组件里只留：</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">const { errors, isSubmitting, onSubmit, success } = useSignup()
 </code></pre></div>
 <p>并让&rdquo;报名成功&rdquo;卡片在 <code>success</code> 为真时显示，关闭按钮把它置回 <code>false</code>。</p>
 <hr>
@@ -41381,7 +41382,7 @@ function submitToServer(payload) {
 
 export function useSignup() {
   const {
-    defineField,      // ⭐ useForm 4 里取字段值的唯一正解
+    defineField,      // ⭐ VeeValidate 4 中配合 useForm 取字段值的正解
     handleSubmit,
     errors,
     isSubmitting,    // 提交中：VeeValidate 自动维护（回顾 10.6）
@@ -41547,7 +41548,7 @@ const emit = defineEmits(['close'])
 
 <div class="code-block"><div class="code-header"><span class="code-lang">vue</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-vue">&lt;script setup&gt;
 import SuccessCard from './components/SuccessCard.vue'
-import { useSignup } from '@/composables/useSignup'
+import { useSignup } from './composables/useSignup'
 
 const {
   sessions,
@@ -41807,7 +41808,7 @@ resetForm()                          // 再清空
 </blockquote>
 <details><summary>🔍 想深究再看：`handleSubmit` 为什么能"安全地做 loading / 防重复"？</summary>
 
-`handleSubmit` 返回的包装函数在 VeeValidate 内部做了两件关键事：①**自动等待验证**——先全量校验，通过才调用你的回调；②**提供 `isSubmitting` 状态**——回调执行期间为 `true`（即使回调内部是 `async` 函数）。所以模板里 `:disabled="isSubmitting"` 就能在请求未返回时锁住按钮；再配合回调开头 `if (isSubmitting.value) return` 的双保险，连点、双击都只会触发一次提交。这就是"声明式 API 帮你管好状态机"的体现——手写版你得自己维护 `submitting` 布尔，VeeValidate 直接送给你。
+`handleSubmit` 返回的包装函数在 VeeValidate 内部做了两件关键事：①**自动等待验证**——先全量校验，通过才调用你的回调；②**提供 `isSubmitting` 状态**——回调执行期间为 `true`（即使回调内部是 `async` 函数）。所以模板里 `:disabled="isSubmitting"` 就能在请求未返回时锁住按钮。**注意别在回调开头写 `if (isSubmitting.value) return` 当"双保险"**——回调执行时 `isSubmitting` 已经是 `true`，这一行会永远命中、表单一次都提交不出去（详见前面「防重复提交」那段）；逻辑兜底要用自建锁 `locked`。这就是"声明式 API 帮你管好状态机"的体现——手写版你得自己维护 `submitting` 布尔，VeeValidate 直接送给你。
 
 </details>
 
@@ -42122,7 +42123,7 @@ resetForm()                          // 再清空
 <tr>
 <td><code>测试覆盖率</code></td>
 <td>统计代码中被测试执行到的行、函数、分支比例。</td>
-<td>11.4</td>
+<td>11.1</td>
 </tr>
 <tr>
 <td><code>debugger</code></td>
@@ -42379,7 +42380,7 @@ test('用户登录 → 浏览商品 → 加入购物车 → 下单', async ({ pa
 <hr>
 <h2 id="sec-11-11.1-前端测试是啥-h2-7">⚠️ 五、常见误区</h2>
 <h3>误区 1：「测试覆盖率 100% 才是好项目」</h3>
-<p>追求 100% 覆盖率通常会让你写大量无意义的测试（比如测一个 <code>return props.title</code> 的组件）。<strong>80% 左右的覆盖率 + 覆盖核心逻辑，远好过 100% 的虚假安全感。</strong></p>
+<p><strong>测试覆盖率</strong>指代码被测试执行到的比例（行、函数、分支等维度，11.4 会详细讲）。追求 100% 覆盖率通常会让你写大量无意义的测试（比如测一个 <code>return props.title</code> 的组件）。<strong>80% 左右的覆盖率 + 覆盖核心逻辑，远好过 100% 的虚假安全感。</strong></p>
 <h3>误区 2：「手动点一点就够了，不用写测试」</h3>
 <p>手动测试只覆盖你&rdquo;这次想到&rdquo;的路径。测试代码覆盖的是&rdquo;所有你写下来的&rdquo;路径——而且每次改代码都能自动跑。</p>
 <h3>误区 3：「E2E 测试最接近用户，所以应该多写」</h3>
@@ -42685,11 +42686,10 @@ test('点击后文本更新', async () =&gt; {
 })
 </code></pre></div>
 <h3>陷阱 2：测试文件路径不对</h3>
-<p>Vitest 默认查找：
-- <code>**/*.test.js</code>（或 <code>.ts</code>）
-- <code>**/*.spec.js</code>（或 <code>.ts</code>）
-- <code>**/__tests__/**</code></p>
-<p>推荐把测试文件放在组件同目录下的 <code>__tests__/</code> 文件夹中。</p>
+<p>Vitest 默认按<strong>文件名</strong>匹配测试文件（<code>include</code> 默认是 <code>**/*.{test,spec}.?(c|m)[jt]s?(x)</code>）：
+- <code>**/*.test.js</code>（或 <code>.ts</code> / <code>.jsx</code> / <code>.tsx</code>）
+- <code>**/*.spec.js</code>（或 <code>.ts</code> / <code>.jsx</code> / <code>.tsx</code>）</p>
+<p>⚠️ 仅仅把文件放进 <code>__tests__/</code> 目录、文件名却叫 <code>counter.js</code>，Vitest <strong>不会</strong>把它当测试跑。推荐把测试放在组件同目录的 <code>__tests__/</code> 里，同时文件名带上 <code>.test.js</code>（如 <code>__tests__/Counter.test.js</code>）。</p>
 <h3>陷阱 3：全局组件/插件没注册</h3>
 <p>如果你的组件用了 Pinia、Vue Router 或全局组件，测试时需要手动注入：</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">import { createPinia } from 'pinia'
@@ -43313,7 +43313,7 @@ onMounted(async () =&gt; {
 &lt;/template&gt;
 </code></pre></div>
 <div class="code-block"><div class="code-header"><span class="code-lang">js</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-js">// 测试
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { vi } from 'vitest'
 import UserList from '../UserList.vue'
 
@@ -43341,24 +43341,28 @@ test('加载完成后显示用户列表', async () =&gt; {
 })
 </code></pre></div>
 <blockquote class="quote-chat">
-<p><span class="q-avatar">⚠</span>️ <strong>为什么必须用 <code>flushPromises()</code></strong></p>
-<p><code>await new Promise(r =&gt; setTimeout(r, 0))</code> <strong>不管用</strong>。它只等了 0 毫秒的宏任务，而组件里的请求链路是：
+<p><span class="q-avatar">⚠</span>️ <strong>为什么要用 <code>flushPromises()</code></strong></p>
+<p>组件里的请求链路是：
 <code>onMounted → fetchUsers() → Promise.then(赋值) → Vue 调度更新 → DOM 渲染</code>
-中间有好几个微任务和一次渲染调度。<code>setTimeout(0)</code> 可能在 <code>fetchUsers</code> 的 <code>.then</code> 执行<strong>之前</strong>就返回了，于是断言跑得太早，测出的是&rdquo;加载中&rdquo;而不是&rdquo;加载完成&rdquo;——而且这种失败是<strong>间歇性的</strong>，本地过、CI 挂，非常难查。</p>
-<p><strong><code>flushPromises()</code> 专门解决这件事</strong>：它内部用 <code>setTimeout</code> 把整个<strong>微任务队列</strong>全部清空，确保所有 <code>.then</code> 都已经执行完。之后可能还需要一次 <code>nextTick()</code> 等 Vue 完成 DOM 渲染。两个都写上最保险。</p>
+中间有微任务和一次渲染调度。<code>flushPromises()</code> 会等一个宏任务边界，让当前排队的微任务全部执行完，再配合 <code>await wrapper.vm.$nextTick()</code> 等 Vue 完成 DOM 渲染，断言才不会跑早。</p>
+<p>⚠️ 别把 <code>await new Promise(r =&gt; setTimeout(r, 0))</code> 当成更&rdquo;实在&rdquo;的替代品：它和 <code>flushPromises()</code>（底层也是 <code>setTimeout(resolve, 0)</code>）本质上是同一类等待，手写反而语义不清、也容易漏 <code>await</code>。真正常踩的坑是<strong>只写 <code>$nextTick()</code></strong>——它只等 Vue 的 DOM 更新，不等尚未 resolve 的 Promise；另外如果请求链路里还夹着 <code>setTimeout</code> 或多层异步，一次 flush 可能不够，这时要么继续 <code>await</code> 请求本身，要么用 <code>vi.useFakeTimers()</code> + <code>vi.advanceTimersByTimeAsync()</code> 推进。</p>
 <p><code>flushPromises</code> 由 <code>@vue/test-utils</code> 导出：
 <code>js
 import { flushPromises } from '@vue/test-utils'</code></p>
 <p>💡 <strong>记住一个区别</strong>：
 - <code>$nextTick()</code> → 只等 <strong>Vue 的 DOM 更新</strong>，不管你的异步逻辑
-- <code>flushPromises()</code> → 等<strong>你的 Promise 链</strong>执行完</p>
+- <code>flushPromises()</code> → 等<strong>当前排队的 Promise 链</strong>执行完</p>
 <p>测异步组件时，<strong>两个都需要</strong>。</p>
 </blockquote>
 <hr>
 <h2 id="sec-11-11.4-Vitest实战-h2-8">🛠 六、测试覆盖率</h2>
 <p>覆盖率告诉你&rdquo;哪些代码被测试跑到了&rdquo;：</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npx vitest run --coverage
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button class="code-copy" onclick="copyCode(this)">复制</button></div><pre><code class="language-bash">npm install -D @vitest/coverage-v8
+npx vitest run --coverage
 </code></pre></div>
+<blockquote class="quote-chat">
+<p><span class="q-avatar">⚠</span>️ Vitest 默认不自带覆盖率 provider，直接跑 <code>--coverage</code> 会提示安装 <code>@vitest/coverage-v8</code>（若改用 istanbul provider 则装 <code>@vitest/coverage-istanbul</code>）。</p>
+</blockquote>
 <p>会生成一个 <code>coverage/</code> 目录，打开 <code>coverage/index.html</code> 看到：</p>
 <div class="table-wrap"><table>
 <thead>
@@ -44521,7 +44525,7 @@ D. 它和 <code>console.log()</code> 的效果完全一样</p>
 <tr>
 <td>7</td>
 <td><code>value</code></td>
-<td>在 <code>&lt;script setup&gt;</code> 里，<code>ref</code> 创建的变量<strong>在脚本中</strong>必须用 <code>.value</code> 读写：<code>count.value++</code>。<br>⚠️ <strong>关键区分——同一个 <code>ref</code> 在两个地方写法不同</strong>：<br><strong>模板里</strong>写 <code>{ count }</code> 即可，<strong>不用</strong>加 <code>.value</code>——编译器会自动帮你解包（unref）；<br><strong>JS 逻辑里</strong>必须写 <code>count.value</code>——这里没有编译器介入，写 <code>count++</code> 改的是 ref 对象本身，那个操作既不会改到真正的值，视图也不会更新。<br>这一条在测试里同样容易踩：<code>&lt;script setup&gt;</code> 里定义的 <code>ref</code> 暴露到 <code>wrapper.vm</code> 上时<strong>拿到的仍是 ref 对象</strong>，判断值得写 <code>wrapper.vm.count.value</code>；更稳妥的做法是直接断言渲染结果（<code>wrapper.text()</code>），既不用管 ref 有没有解包，也不怕绑定改动后测试挂掉</td>
+<td>在 <code>&lt;script setup&gt;</code> 里，<code>ref</code> 创建的变量<strong>在脚本中</strong>必须用 <code>.value</code> 读写：<code>count.value++</code>。<br>⚠️ <strong>关键区分——同一个 <code>ref</code> 在两个地方写法不同</strong>：<br><strong>模板里</strong>写 <code>{ count }</code> 即可，<strong>不用</strong>加 <code>.value</code>——编译器会自动帮你解包（unref）；<br><strong>JS 逻辑里</strong>必须写 <code>count.value</code>——这里没有编译器介入，写 <code>count++</code> 改的是 ref 对象本身，那个操作既不会改到真正的值，视图也不会更新。<br>这一条在测试里同样容易踩：<code>&lt;script setup&gt;</code> 里定义的 <code>ref</code> 通过 <code>wrapper.vm</code> 访问时<strong>已经自动解包</strong>，要写 <code>wrapper.vm.count</code> 而不是 <code>wrapper.vm.count.value</code>；更稳妥的做法是直接断言渲染结果（<code>wrapper.text()</code>），既不用管 ref 有没有解包，也不怕绑定改动后测试挂掉</td>
 </tr>
 <tr>
 <td>8</td>
@@ -44910,15 +44914,15 @@ function removeRecord(id) {
     &lt;div class=&quot;cards&quot;&gt;
       &lt;div class=&quot;card&quot;&gt;
         &lt;div class=&quot;label&quot;&gt;总收入&lt;/div&gt;
-        &lt;div class=&quot;value income&quot;&gt;{ income }&lt;/div&gt;
+        &lt;div class=&quot;value income&quot; data-test=&quot;total-income&quot;&gt;{ income }&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;card&quot;&gt;
         &lt;div class=&quot;label&quot;&gt;总支出&lt;/div&gt;
-        &lt;div class=&quot;value expense&quot;&gt;{ expense }&lt;/div&gt;
+        &lt;div class=&quot;value expense&quot; data-test=&quot;total-expense&quot;&gt;{ expense }&lt;/div&gt;
       &lt;/div&gt;
       &lt;div class=&quot;card&quot;&gt;
         &lt;div class=&quot;label&quot;&gt;结余&lt;/div&gt;
-        &lt;div class=&quot;value balance&quot;&gt;{ remain }&lt;/div&gt;
+        &lt;div class=&quot;value balance&quot; data-test=&quot;balance&quot;&gt;{ remain }&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
@@ -44981,10 +44985,9 @@ describe('记账本组件', () =&gt; {
   test('初始渲染：两张汇总卡片有初始值', () =&gt; {
     const wrapper = mount(App)
     // 初始数据：收入 15、支出 20、结余 -5
-    const values = wrapper.findAll('.value').map((n) =&gt; n.text())
-    expect(values[0]).toBe('15')    // 总收入
-    expect(values[1]).toBe('20')    // 总支出
-    expect(values[2]).toBe('-5')    // 结余
+    expect(wrapper.find('[data-test=&quot;total-income&quot;]').text()).toBe('15')    // 总收入
+    expect(wrapper.find('[data-test=&quot;total-expense&quot;]').text()).toBe('20')   // 总支出
+    expect(wrapper.find('[data-test=&quot;balance&quot;]').text()).toBe('-5')         // 结余
   })
 
   test('初始渲染：列表有两条流水', () =&gt; {
@@ -45004,9 +45007,8 @@ describe('记账本组件', () =&gt; {
     expect(wrapper.findAll('[data-test=&quot;record&quot;]')).toHaveLength(3)
 
     // 收入从 15 变成 45（15 + 30），结余从 -5 变成 25
-    const values = wrapper.findAll('.value').map((n) =&gt; n.text())
-    expect(values[0]).toBe('45')
-    expect(values[2]).toBe('25')
+    expect(wrapper.find('[data-test=&quot;total-income&quot;]').text()).toBe('45')
+    expect(wrapper.find('[data-test=&quot;balance&quot;]').text()).toBe('25')
   })
 
   test('删除一条流水：列表变短，汇总回退', async () =&gt; {
@@ -45016,9 +45018,8 @@ describe('记账本组件', () =&gt; {
     await wrapper.findAll('[data-test=&quot;delete&quot;]')[0].trigger('click')
 
     expect(wrapper.findAll('[data-test=&quot;record&quot;]')).toHaveLength(1)
-    const values = wrapper.findAll('.value').map((n) =&gt; n.text())
-    expect(values[0]).toBe('0')   // 删掉的是收入 15
-    expect(values[1]).toBe('20')
+    expect(wrapper.find('[data-test=&quot;total-income&quot;]').text()).toBe('0')   // 删掉的是收入 15
+    expect(wrapper.find('[data-test=&quot;total-expense&quot;]').text()).toBe('20')
   })
 
   test('空列表时展示空态提示', async () =&gt; {
